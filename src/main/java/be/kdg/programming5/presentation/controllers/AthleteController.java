@@ -1,5 +1,8 @@
 package be.kdg.programming5.presentation.controllers;
 
+import be.kdg.programming5.domain.Medalist;
+import be.kdg.programming5.domain.OlympicSport;
+import be.kdg.programming5.service.MedalistService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,9 +27,12 @@ public class AthleteController {
     private final Logger logger = Logger.getLogger(this.getClass().getName());
     private final AthleteService athleteService;
     private final CountryService countryService;
+    private final MedalistService medalistService;
 
-    public AthleteController(AthleteService athleteService, CountryService countryService) {
+    public AthleteController(AthleteService athleteService, CountryService countryService, MedalistService medalistService) {
         this.athleteService = athleteService;
+        this.medalistService = medalistService;
+
         this.countryService = countryService;
     }
 
@@ -131,14 +137,16 @@ public class AthleteController {
 
     @GetMapping("/{id}")
     public String showAthleteDetails(@PathVariable int id, Model model) {
-        try {
-            Athlete athlete = athleteService.getAthleteById(id);
-            model.addAttribute("athlete", athlete);
-            return "athlete";
-        } catch (AthleteNotFoundException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
-            return "error-custom";
+        Athlete athlete = athleteService.getAthleteById(id);
+        if (athlete == null) {
+            throw new AthleteNotFoundException("Athlete with ID " + id + " not found");
         }
+
+        List<OlympicSport> sports = athleteService.getSportsByAthlete(athlete);
+
+        model.addAttribute("athlete", athlete);
+        model.addAttribute("sports", sports);
+        return "athlete";
     }
     @GetMapping("/active")
     public String showActiveAthletes(Model model) {

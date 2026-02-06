@@ -12,37 +12,24 @@ import java.util.List;
 @Service
 public class CountryServiceSpringDataJpa implements CountryService {
 
-    private final CountryRepositorySpringData countryRepositorySpringData;
+    private final CountryRepositorySpringData countryRepository;
 
-    public CountryServiceSpringDataJpa(CountryRepositorySpringData countryRepositorySpringData) {
-        this.countryRepositorySpringData = countryRepositorySpringData;
+    public CountryServiceSpringDataJpa(CountryRepositorySpringData countryRepository) {
+        this.countryRepository = countryRepository;
     }
 
     @Override
     public List<Country> getCountries() {
-        return countryRepositorySpringData.findAll();
+        return countryRepository.findAllWithAthletes();
     }
 
     @Override
-    public Country getCountryById(Integer id) {
-        return countryRepositorySpringData.findById(id).orElse(null);
+    public Country getCountryById(int id) {
+        return countryRepository.findByIdWithAthletes(id).orElse(null);
     }
 
     @Override
-    public void save(Country country) {
-        countryRepositorySpringData.save(country);
+    public void deleteById(int id) {
+        countryRepository.deleteById(id);
     }
-
-    @Override
-    @Transactional
-    public void deleteById(Integer id) {
-        Country country = countryRepositorySpringData.findById(id).orElse(null);
-        if (country == null) return;
-        if (country.getAthletes() != null) {
-            country.getAthletes().forEach(a -> a.setCountry(null));
-        }
-        country.getAthletes().clear();
-        countryRepositorySpringData.delete(country);
-    }
-
 }

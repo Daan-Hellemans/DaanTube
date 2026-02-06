@@ -23,7 +23,7 @@ public class Country {
     @Enumerated(EnumType.STRING)
     private Continent continent;
 
-    @OneToMany(mappedBy = "country", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "country", fetch = FetchType.LAZY)
     private List<Athlete> athletes = new ArrayList<>();
 
     public Country() {}

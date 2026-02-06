@@ -7,7 +7,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.domain.Category;
+import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
+import be.kdg.programming5.domain.Medal;
 import be.kdg.programming5.exception.SportEventNotFoundException;
 import be.kdg.programming5.presentation.viewmodels.OlympicSportViewModel;
 import be.kdg.programming5.service.AthleteService;
@@ -51,6 +53,7 @@ public class OlympicEventController {
         model.addAttribute("sportForm", new OlympicSportViewModel());
         model.addAttribute("categories", Category.values());
         model.addAttribute("allAthletes", athleteService.getAthletes());
+        model.addAttribute("medals", Medal.values());
         return "addsportevent";
     }
 
@@ -60,6 +63,7 @@ public class OlympicEventController {
         if (result.hasErrors()) {
             model.addAttribute("categories", Category.values());
             model.addAttribute("allAthletes", athleteService.getAthletes());
+            model.addAttribute("medals", Medal.values());
             return "addsportevent";
         }
 
@@ -68,21 +72,32 @@ public class OlympicEventController {
         sport.setEventDate(form.getEventDate());
         sport.setCategory(Category.valueOf(form.getCategory().toUpperCase()));
 
-        if (form.getWinnerIds() != null) {
-            List<Athlete> winners = form.getWinnerIds().stream()
-                    .map(athleteService::getAthleteById)
-                    .toList();
-            sport.setWinners(winners);
+        if (form.getWinnerIds() != null && form.getWinnerMedals() != null) {
+            for (int i = 0; i < form.getWinnerIds().size(); i++) {
+                Integer athleteId = form.getWinnerIds().get(i);
+                Medal medal = form.getWinnerMedals().get(i);
+
+                Athlete athlete = athleteService.getAthleteById(athleteId);
+                if (athlete != null) {
+                    Medalist medalist = new Medalist();
+                    medalist.setAthlete(athlete);
+                    medalist.setSport(sport);
+                    medalist.setMedal(medal);
+                    medalist.setScore(form.getWinnerScores() != null ? form.getWinnerScores().get(i) : 0.0);
+
+                    sport.addMedalist(medalist);
+                    athlete.getMedals().add(medalist);
+                }
+            }
         }
 
         olympicSportService.save(sport);
 
         return "redirect:/sportevents";
     }
-
     @GetMapping("/{id}")
     public String showSportDetails(@PathVariable int id, Model model) {
-        OlympicSport sport = olympicSportService.getOlympicSportById(id);
+        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id);
 
         if (sport == null) {
             throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
@@ -91,9 +106,10 @@ public class OlympicEventController {
         model.addAttribute("sport", sport);
         return "sportevent";
     }
+
     @PostMapping("/{id}/delete")
-    public String deleteSportEvent(@PathVariable int id, Model model) {
-        OlympicSport sport = olympicSportService.getOlympicSportById(id);
+    public String deleteSportEvent(@PathVariable int id) {
+        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id);
         if (sport == null) {
             throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
         }

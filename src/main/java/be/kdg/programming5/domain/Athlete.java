@@ -1,7 +1,6 @@
 package be.kdg.programming5.domain;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,10 +8,7 @@ import java.util.List;
 @Entity
 @Table(name = "athlete")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(
-        name = "athlete_type",
-        discriminatorType = DiscriminatorType.STRING
-)
+@DiscriminatorColumn(name = "athlete_type", discriminatorType = DiscriminatorType.STRING)
 @DiscriminatorValue("SENIOR")
 public class Athlete {
 
@@ -26,28 +22,24 @@ public class Athlete {
     private String picture;
     private double height;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "country_id")
     private Country country;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "athlete_sport",
-            joinColumns = @JoinColumn(name = "athlete_id"),
-            inverseJoinColumns = @JoinColumn(name = "sport_id")
-    )
-    private List<OlympicSport> sports = new ArrayList<>();
+    @OneToMany(mappedBy = "athlete", orphanRemoval = true)
+    private List<Medalist> medals = new ArrayList<>();
 
     public Athlete() {}
-    public Athlete(String name, boolean active, LocalDate birthDate, String picture, double height, Country country, List<OlympicSport> sports) {
+
+    public Athlete(String name, boolean active, LocalDate birthDate, String picture, double height, Country country) {
         this.name = name;
         this.active = active;
         this.birthDate = birthDate;
         this.picture = picture;
         this.height = height;
         this.country = country;
-        this.sports = sports != null ? sports : new ArrayList<>();
     }
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -69,19 +61,12 @@ public class Athlete {
     public Country getCountry() { return country; }
     public void setCountry(Country country) { this.country = country; }
 
-    public List<OlympicSport> getSports() { return sports; }
-    public void setSports(List<OlympicSport> sports) { this.sports = sports; }
+    public List<Medalist> getMedals() { return medals; }
+    public void setMedals(List<Medalist> medals) { this.medals = medals; }
 
-    public void addSport(OlympicSport sport) {
-        if (!sports.contains(sport)) {
-            sports.add(sport);
-        }
-        if (sport.getWinners() == null) {
-            sport.setWinners(new ArrayList<>());
-        }
-        if (!sport.getWinners().contains(this)) {
-            sport.getWinners().add(this);
-        }
+    public void addMedal(Medalist medal) {
+        medals.add(medal);
+        medal.setAthlete(this);
     }
 
     @Override
@@ -94,10 +79,11 @@ public class Athlete {
                 .append("\n  Birth Date: ").append(birthDate)
                 .append("\n  Height: ").append(height).append(" m")
                 .append("\n  Country: ").append(country != null ? country.getName() : "None")
-                .append("\n  Sports: ");
-        if (sports != null && !sports.isEmpty()) {
-            for (OlympicSport sport : sports) {
-                sb.append(sport.getName()).append(", ");
+                .append("\n  Medals: ");
+        if (!medals.isEmpty()) {
+            for (Medalist m : medals) {
+                sb.append(m.getSport().getName())
+                        .append(" (").append(m.getMedal()).append("), ");
             }
             sb.setLength(sb.length() - 2);
         } else {

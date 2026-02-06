@@ -13,5 +13,6 @@ public interface OlympicSportService {
     void save(OlympicSport sport);
     OlympicSport getOlympicSportById(Integer id);
     void deleteById(Integer id);
+    OlympicSport getOlympicSportByIdWithMedalists(Integer id);
 
 }

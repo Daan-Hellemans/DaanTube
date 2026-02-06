@@ -10,10 +10,31 @@ import java.util.List;
 
 @Repository
 public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Integer> {
+
     List<Athlete> findByActiveTrue();
 
-    List<Athlete> findByCountryNameStartingWithIgnoreCase(String prefix);
+    @Query("""
+        SELECT DISTINCT a
+        FROM Athlete a
+        LEFT JOIN FETCH a.country
+    """)
+    List<Athlete> findAllWithCountry();
 
-    @Query("SELECT a FROM Athlete a WHERE a.height >= :minHeight AND a.height <= :maxHeight")
-    List<Athlete> findByHeightRange(double minHeight, double maxHeight);
+    @Query("""
+        SELECT DISTINCT a
+        FROM Athlete a
+        LEFT JOIN FETCH a.country
+        LEFT JOIN FETCH a.medals m
+        LEFT JOIN FETCH m.sport
+        WHERE a.id = :id
+    """)
+    Athlete findByIdWithDetails(int id);
+
+    @Query("""
+        SELECT DISTINCT a
+        FROM Athlete a
+        LEFT JOIN FETCH a.country
+        WHERE a.height >= :minHeight AND a.height <= :maxHeight
+    """)
+    List<Athlete> findByHeightRangeWithCountry(double minHeight, double maxHeight);
 }

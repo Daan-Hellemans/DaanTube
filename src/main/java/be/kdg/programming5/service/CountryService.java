@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CountryService {
     List<Country> getCountries();
-    Country getCountryById(Integer id);
-    void save(Country country);
-    void deleteById(Integer id);
+    Country getCountryById(int id);
+    void deleteById(int id);
 }
+

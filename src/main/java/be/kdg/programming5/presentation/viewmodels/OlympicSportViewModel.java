@@ -1,6 +1,7 @@
 package be.kdg.programming5.presentation.viewmodels;
 
 
+import be.kdg.programming5.domain.Medal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -16,6 +17,9 @@ public class OlympicSportViewModel {
     @NotNull(message = "Event date is required")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate eventDate;
+
+    private List<Medal> winnerMedals;
+    private List<Double> winnerScores;
 
     @NotNull(message = "Category is required")
     private String category;
@@ -34,5 +38,21 @@ public class OlympicSportViewModel {
 
     public List<Integer> getWinnerIds() { return winnerIds; }
     public void setWinnerIds(List<Integer> winnerIds) { this.winnerIds = winnerIds; }
+
+    public List<Medal> getWinnerMedals() {
+        return winnerMedals;
+    }
+
+    public void setWinnerMedals(List<Medal> winnerMedals) {
+        this.winnerMedals = winnerMedals;
+    }
+
+    public List<Double> getWinnerScores() {
+        return winnerScores;
+    }
+
+    public void setWinnerScores(List<Double> winnerScores) {
+        this.winnerScores = winnerScores;
+    }
 }
 

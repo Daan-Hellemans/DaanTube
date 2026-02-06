@@ -1,5 +1,7 @@
 package be.kdg.programming5.service.springdata;
 
+import be.kdg.programming5.domain.Medalist;
+import be.kdg.programming5.domain.OlympicSport;
 import jakarta.transaction.Transactional;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -7,7 +9,10 @@ import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.repository.AthleteRepositorySpringData;
 import be.kdg.programming5.service.AthleteService;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class AthleteServiceSpringDataJpa implements AthleteService {
@@ -20,12 +25,30 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
 
     @Override
     public List<Athlete> getAthletes() {
-        return athleteRepository.findAll();
+        return athleteRepository.findAllWithCountry();
     }
 
     @Override
     public Athlete getAthleteById(int id) {
-        return athleteRepository.findById(id).orElse(null);
+        return athleteRepository.findByIdWithDetails(id);
+    }
+
+    @Override
+    public List<Athlete> findActiveAthletes() {
+        return athleteRepository.findByActiveTrue();
+    }
+
+    @Override
+    public List<Athlete> findByHeightRange(double min, double max) {
+        return athleteRepository.findByHeightRangeWithCountry(min, max);
+    }
+
+    @Override
+    public List<OlympicSport> getSportsByAthlete(Athlete athlete) {
+        return athlete.getMedals().stream()
+                .map(Medalist::getSport)
+                .distinct()
+                .toList();
     }
 
     @Override
@@ -34,29 +57,7 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     }
 
     @Override
-    public List<Athlete> findByCountryName(String countryName) {
-        return athleteRepository.findAll()
-                .stream()
-                .filter(a -> a.getCountry() != null &&
-                        a.getCountry().getName().toLowerCase()
-                                .startsWith(countryName.toLowerCase()))
-                .toList();
-    }
-    @Override
-    public List<Athlete> findActiveAthletes() {
-        return athleteRepository.findByActiveTrue();
-    }
-
-    @Override
-    public List<Athlete> findByHeightRange(double min, double max) {
-        return athleteRepository.findByHeightRange(min, max);
-    }
-
-    @Override
-    @Transactional
     public void deleteById(int id) {
         athleteRepository.deleteById(id);
     }
-
-
 }

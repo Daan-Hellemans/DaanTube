@@ -72,8 +72,9 @@
                     <div class="row mb-3">
                         <div class="col-5 fw-semibold">Sports</div>
                         <div class="col-7">
-                            <span th:if="${athlete.sports != null and !#lists.isEmpty(athlete.sports)}"
-                                  th:each="sport : ${athlete.sports}">
+                            <!-- Use 'sports' model attribute instead of athlete.sports -->
+                            <span th:if="${sports != null and !#lists.isEmpty(sports)}"
+                                  th:each="sport : ${sports}">
                                 <a th:href="@{'/sportevents/' + ${sport.id}}"
                                    class="badge bg-primary me-1 text-decoration-none"
                                    th:text="${sport.name}">
@@ -81,7 +82,7 @@
                                 </a>
                             </span>
 
-                            <span th:if="${athlete.sports == null or #lists.isEmpty(athlete.sports)}">
+                            <span th:if="${sports == null or #lists.isEmpty(sports)}">
                                 None
                             </span>
                         </div>
