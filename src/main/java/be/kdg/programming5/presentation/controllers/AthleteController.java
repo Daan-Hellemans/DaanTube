@@ -1,0 +1,172 @@
+package be.kdg.programming5.presentation.controllers;
+
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import be.kdg.programming5.domain.Athlete;
+import be.kdg.programming5.domain.Country;
+import be.kdg.programming5.exception.AthleteNotFoundException;
+import be.kdg.programming5.presentation.viewmodels.AthleteFormViewModel;
+import be.kdg.programming5.service.AthleteService;
+import be.kdg.programming5.service.CountryService;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.logging.Logger;
+
+@Controller
+@RequestMapping("/athletes")
+public class AthleteController {
+    private final Logger logger = Logger.getLogger(this.getClass().getName());
+    private final AthleteService athleteService;
+    private final CountryService countryService;
+
+    public AthleteController(AthleteService athleteService, CountryService countryService) {
+        this.athleteService = athleteService;
+        this.countryService = countryService;
+    }
+
+    @GetMapping
+    public String showAthletes(
+            @RequestParam(required = false) String active,
+            @RequestParam(required = false) String country,
+            Model model) {
+
+        logger.info("GET /athletes called with active filter: " + active);
+
+        List<Athlete> athletes = athleteService.getAthletes();
+        logger.info("Total athletes before filtering: " + athletes.size());
+
+        if (active != null && !active.isEmpty()) {
+            boolean isActive = Boolean.parseBoolean(active);
+            athletes = athletes.stream()
+                    .filter(a -> a.isActive() == isActive)
+                    .toList();
+            logger.info("Total athletes after filtering by active='" + active + "': " + athletes.size());
+
+        }
+        if (country != null && !country.isEmpty()) {
+            String lowerCountry = country.toLowerCase();
+            athletes = athletes.stream()
+                    .filter(a -> a.getCountry() != null && a.getCountry().getName().toLowerCase().startsWith(lowerCountry))
+                    .toList();
+            logger.info("Total athletes after filtering by country='" + active + "': " + athletes.size());
+
+
+        }
+
+
+        model.addAttribute("athletes", athletes);
+        model.addAttribute("activeFilter", active);
+
+        return "athletes";
+    }
+
+    @GetMapping("/add")
+    public String showAddAthleteForm(Model model) {
+        model.addAttribute("athleteForm", new AthleteFormViewModel());
+        model.addAttribute("countries", countryService.getCountries());
+        return "addathlete";
+    }
+
+    @PostMapping("/add")
+    public String addAthlete(
+            @ModelAttribute("athleteForm") @Valid AthleteFormViewModel form,
+            BindingResult result,
+            Model model) throws Exception {
+
+        if (result.hasErrors()) {
+            model.addAttribute("countries", countryService.getCountries());
+            return "addathlete";
+        }
+
+        Athlete athlete = new Athlete();
+        athlete.setName(form.getName());
+        athlete.setActive(form.isActive());
+        athlete.setBirthDate(form.getBirthDate());
+        athlete.setHeight(form.getHeight());
+
+        Country country = countryService.getCountryById(form.getCountryId());
+        athlete.setCountry(country);
+        country.addAthlete(athlete);
+
+        if (form.getPicture() != null && !form.getPicture().isEmpty()) {
+
+            Path uploadPath = Paths.get(
+                    System.getProperty("user.dir"),
+                    "src", "main", "resources", "static", "images"
+            );
+
+            Files.createDirectories(uploadPath);
+
+            String originalFilename = form.getPicture().getOriginalFilename();
+
+            if (originalFilename == null || originalFilename.isBlank()) {
+                athlete.setPicture("/images/Unknown_person.jpg");
+            } else {
+                String filename = Paths.get(originalFilename).getFileName().toString();
+
+                Path filePath = uploadPath.resolve(filename);
+
+                Files.copy(
+                        form.getPicture().getInputStream(),
+                        filePath,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                );
+
+                athlete.setPicture("/images/" + filename);
+            }
+        } else {
+            athlete.setPicture("/images/Unknown_person.jpg");
+        }
+
+
+        athleteService.save(athlete);
+        return "redirect:/athletes";
+    }
+
+    @GetMapping("/{id}")
+    public String showAthleteDetails(@PathVariable int id, Model model) {
+        try {
+            Athlete athlete = athleteService.getAthleteById(id);
+            model.addAttribute("athlete", athlete);
+            return "athlete";
+        } catch (AthleteNotFoundException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "error-custom";
+        }
+    }
+    @GetMapping("/active")
+    public String showActiveAthletes(Model model) {
+        List<Athlete> activeAthletes = athleteService.findActiveAthletes();
+        model.addAttribute("athletes", activeAthletes);
+        model.addAttribute("filterTitle", "Active Athletes");
+        return "athletes-filtered";
+    }
+
+    @GetMapping("/height")
+    public String showAthletesByHeight(@RequestParam double min, @RequestParam double max, Model model) {
+        List<Athlete> athletesByHeight = athleteService.findByHeightRange(min, max);
+        model.addAttribute("athletes", athletesByHeight);
+        model.addAttribute("filterTitle", "Athletes between " + min + "m and " + max + "m");
+        return "athletes-filtered";
+    }
+    @PostMapping("/{id}/delete")
+    public String deleteAthlete(@PathVariable int id, Model model) {
+        try {
+            athleteService.deleteById(id);
+            logger.info("Deleted athlete with ID " + id);
+            return "redirect:/athletes";
+        } catch (AthleteNotFoundException ex) {
+            logger.warning("Failed to delete athlete with ID " + id + ": " + ex.getMessage());
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "error-custom";
+        }
+    }
+
+
+}

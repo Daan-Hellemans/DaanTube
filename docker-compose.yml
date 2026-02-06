@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:18.1-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: 'pro5_db'
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'Student_1234'
+    ports:
+      - '5050:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:

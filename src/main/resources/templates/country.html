@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.png">
+    <meta charset="UTF-8">
+    <title th:text="${country.name}">Country Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<body class="bg-light">
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container mt-4">
+
+    <h1 class="text-center mb-4" th:text="${country.name}">Country Name</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <img th:src="${country.image != null && !#strings.isEmpty(country.image)
+                              ? country.image
+                              : '/images/Unknown_country.png'}"
+                     class="card-img-top"
+                     alt="Country Image"
+                     style="height: 200px; object-fit: cover;">
+
+                <div class="card-body">
+                    <h4 class="card-title d-flex align-items-center mb-3">
+                        <img th:src="${country.image != null && !#strings.isEmpty(country.image)
+                                      ? country.image
+                                      : '/images/Unknown_country.png'}"
+                             alt="Flag"
+                             style="width:40px; height:25px; object-fit:cover; margin-right:0.5rem;">
+                        <span th:text="${country.name}">Country Name</span>
+                    </h4>
+
+                    <p class="card-text mb-3">
+                        <strong th:text="#{label.continent}">Continent:</strong>
+                        <span th:text="${country.continent}"></span><br>
+
+                        <strong th:text="#{label.population}">Population:</strong>
+                        <span th:text="${country.populationInMillion}"></span> million<br>
+
+                        <strong th:text="#{label.total_athletes}">Athletes:</strong>
+                        <span th:text="${#lists.size(country.athletes)}">0</span>
+                    </p>
+
+                    <h5 class="mt-3" th:text="#{title.athletes}">Athletes</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex align-items-center"
+                            th:each="a : ${country.athletes}">
+                            <img th:src="${a.picture != null && !#strings.isEmpty(a.picture)
+                                          ? a.picture
+                                          : '/images/Unknown_person.jpg'}"
+                                 alt="Athlete Image"
+                                 style="width:35px; height:35px; object-fit:cover; border-radius:50%; margin-right:0.5rem;">
+                            <a th:href="@{'/athletes/' + ${a.id}}"
+                               th:text="${a.name}"
+                               class="text-decoration-none fw-semibold">
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex gap-2 mt-3 align-items-center">
+                        <a href="/countries" class="btn btn-secondary btn-sm">
+                            <i class="bi bi-arrow-left"></i> <span th:text="#{button.back}">Back</span>
+                        </a>
+                        <form th:action="@{'/countries/delete/' + ${country.id}}" method="post" class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to delete this country?');">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> <span th:text="#{button.delete_country}">Delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

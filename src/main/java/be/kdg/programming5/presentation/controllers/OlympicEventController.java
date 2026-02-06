@@ -1,0 +1,103 @@
+package be.kdg.programming5.presentation.controllers;
+
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import be.kdg.programming5.domain.Athlete;
+import be.kdg.programming5.domain.Category;
+import be.kdg.programming5.domain.OlympicSport;
+import be.kdg.programming5.exception.SportEventNotFoundException;
+import be.kdg.programming5.presentation.viewmodels.OlympicSportViewModel;
+import be.kdg.programming5.service.AthleteService;
+import be.kdg.programming5.service.OlympicSportService;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/sportevents")
+public class OlympicEventController {
+
+    private final OlympicSportService olympicSportService;
+    private final AthleteService athleteService;
+
+    public OlympicEventController(OlympicSportService olympicSportService,
+                                  AthleteService athleteService) {
+        this.olympicSportService = olympicSportService;
+        this.athleteService = athleteService;
+    }
+
+    @GetMapping
+    public String showSports(@RequestParam(required = false) String category, Model model) {
+        List<OlympicSport> sports = olympicSportService.getSports();
+
+        if (category != null && !category.isBlank()) {
+            String categoryUpper = category.toUpperCase();
+            sports = sports.stream()
+                    .filter(s -> s.getCategory() != null &&
+                            s.getCategory().name().startsWith(categoryUpper))
+                    .toList();
+        }
+
+        model.addAttribute("sports", sports);
+        model.addAttribute("categoryFilter", category);
+        model.addAttribute("categories", Category.values());
+        return "sportevents";
+    }
+
+    @GetMapping("/add")
+    public String showAddSportForm(Model model) {
+        model.addAttribute("sportForm", new OlympicSportViewModel());
+        model.addAttribute("categories", Category.values());
+        model.addAttribute("allAthletes", athleteService.getAthletes());
+        return "addsportevent";
+    }
+
+    @PostMapping("/add")
+    public String addSport(@ModelAttribute("sportForm") @Valid OlympicSportViewModel form,
+                           BindingResult result, Model model) {
+        if (result.hasErrors()) {
+            model.addAttribute("categories", Category.values());
+            model.addAttribute("allAthletes", athleteService.getAthletes());
+            return "addsportevent";
+        }
+
+        OlympicSport sport = new OlympicSport();
+        sport.setName(form.getName());
+        sport.setEventDate(form.getEventDate());
+        sport.setCategory(Category.valueOf(form.getCategory().toUpperCase()));
+
+        if (form.getWinnerIds() != null) {
+            List<Athlete> winners = form.getWinnerIds().stream()
+                    .map(athleteService::getAthleteById)
+                    .toList();
+            sport.setWinners(winners);
+        }
+
+        olympicSportService.save(sport);
+
+        return "redirect:/sportevents";
+    }
+
+    @GetMapping("/{id}")
+    public String showSportDetails(@PathVariable int id, Model model) {
+        OlympicSport sport = olympicSportService.getOlympicSportById(id);
+
+        if (sport == null) {
+            throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
+        }
+
+        model.addAttribute("sport", sport);
+        return "sportevent";
+    }
+    @PostMapping("/{id}/delete")
+    public String deleteSportEvent(@PathVariable int id, Model model) {
+        OlympicSport sport = olympicSportService.getOlympicSportById(id);
+        if (sport == null) {
+            throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
+        }
+        olympicSportService.deleteById(id);
+        return "redirect:/sportevents";
+    }
+}
