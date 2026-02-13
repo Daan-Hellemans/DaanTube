@@ -1,4 +1,4 @@
-package be.kdg.programming5.presentation.controllers;
+package be.kdg.programming5.presentation.controllers.mvc;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

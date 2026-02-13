@@ -26,7 +26,7 @@ public class Athlete {
     @JoinColumn(name = "country_id")
     private Country country;
 
-    @OneToMany(mappedBy = "athlete", orphanRemoval = true)
+    @OneToMany(mappedBy = "athlete",orphanRemoval = true)
     private List<Medalist> medals = new ArrayList<>();
 
     public Athlete() {}

@@ -1,4 +1,4 @@
-package be.kdg.programming5.presentation.controllers;
+package be.kdg.programming5.presentation.controllers.mvc;
 
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -11,7 +11,7 @@ import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.domain.Medal;
 import be.kdg.programming5.exception.SportEventNotFoundException;
-import be.kdg.programming5.presentation.viewmodels.OlympicSportViewModel;
+import be.kdg.programming5.presentation.controllers.mvc.viewmodels.OlympicSportViewModel;
 import be.kdg.programming5.service.AthleteService;
 import be.kdg.programming5.service.OlympicSportService;
 

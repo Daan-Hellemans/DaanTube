@@ -1,6 +1,5 @@
-package be.kdg.programming5.presentation.controllers;
+package be.kdg.programming5.presentation.controllers.mvc;
 
-import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.service.MedalistService;
 import jakarta.validation.Valid;
@@ -11,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.domain.Country;
 import be.kdg.programming5.exception.AthleteNotFoundException;
-import be.kdg.programming5.presentation.viewmodels.AthleteFormViewModel;
+import be.kdg.programming5.presentation.controllers.mvc.viewmodels.AthleteFormViewModel;
 import be.kdg.programming5.service.AthleteService;
 import be.kdg.programming5.service.CountryService;
 

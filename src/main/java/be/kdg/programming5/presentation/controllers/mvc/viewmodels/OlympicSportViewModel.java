@@ -1,4 +1,4 @@
-package be.kdg.programming5.presentation.viewmodels;
+package be.kdg.programming5.presentation.controllers.mvc.viewmodels;
 
 
 import be.kdg.programming5.domain.Medal;

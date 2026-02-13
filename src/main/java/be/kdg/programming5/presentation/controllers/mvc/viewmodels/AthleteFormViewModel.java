@@ -1,4 +1,4 @@
-package be.kdg.programming5.presentation.viewmodels;
+package be.kdg.programming5.presentation.controllers.mvc.viewmodels;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
