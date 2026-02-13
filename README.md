@@ -33,7 +33,7 @@ The application manages:
 -   String picture
 -   double height
 -   Country country
--   List`<Medalist>`{=html} medals
+-   List`<Medalist>` medals
 
 ## JuniorAthlete (Subclass of Athlete)
 
@@ -55,14 +55,14 @@ The application manages:
 -   String name
 -   int populationInMillion
 -   Continent continent
--   List`<Athlete>`{=html} athletes
+-   List`<Athlete>`athletes
 
 ## OlympicSport
 
 -   String name
 -   LocalDate eventDate
 -   Category category
--   List`<Medalist>`{=html} medalists
+-   List`<Medalist>` medalists
 
 ------------------------------------------------------------------------
 
