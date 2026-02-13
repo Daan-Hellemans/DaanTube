@@ -26,19 +26,16 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<OlympicSport> getSports() {
         return olympicSportRepositorySpringData.findAll();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public OlympicSport getOlympicSportById(Integer id) {
         return olympicSportRepositorySpringData.findById(id).orElse(null);
     }
 
     @Override
-    @Transactional
     public void save(OlympicSport sport) {
         if (sport.getMedalists() != null) {
             List<Medalist> managedMedalists = sport.getMedalists().stream()
@@ -63,7 +60,6 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<OlympicSport> findByOptionalFilters(Category category, Integer year) {
         return olympicSportRepositorySpringData.findAll().stream()
                 .filter(sport -> (category == null || sport.getCategory() == category) &&
@@ -83,8 +79,7 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
         }
     }
     @Override
-    @Transactional(readOnly = true)
-    public OlympicSport getOlympicSportByIdWithMedalists(Integer id) {
+        public OlympicSport getOlympicSportByIdWithMedalists(Integer id) {
         return olympicSportRepositorySpringData
                 .findByIdWithMedalists(id)
                 .orElse(null);
