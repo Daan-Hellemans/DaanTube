@@ -1,1 +1,66 @@
-GET http://localhost:8080/athletes
+### Athletes Endpoints
+
+### 200 OK - returns all athletes
+
+GET http://localhost:8080/api/athletes
+
+### 200 OK - returns athlete with ID 1
+
+GET http://localhost:8080/api/athletes/1
+
+### 404 Not Found - athlete does not exist
+
+GET http://localhost:8080/api/athletes/9999
+
+### 204 No Content - athlete deleted
+
+DELETE http://localhost:8080/api/athletes/1
+
+### 404 Not Found - athlete does not exist
+
+DELETE http://localhost:8080/api/athletes/9999
+
+### Countries Endpoints
+
+### 200 OK - returns all countries
+
+GET http://localhost:8080/api/countries
+
+### 200 OK - returns country with ID 1
+
+GET http://localhost:8080/api/countries/1
+
+### 404 Not Found - country does not exist
+
+GET http://localhost:8080/api/countries/9999
+
+### 204 No Content - country deleted
+
+DELETE http://localhost:8080/api/countries/1
+
+### 404 Not Found - country does not exist
+
+DELETE http://localhost:8080/api/countries/9999
+
+### Get all Olympic sports
+
+GET http://localhost:8080/api/olympicevents
+Accept: application/json
+
+### Get single Olympic sport by ID (existing)
+
+GET http://localhost:8080/api/olympicevents/1
+Accept: application/json
+
+### Get single Olympic sport by ID (not found)
+
+GET http://localhost:8080/api/olympicevents/9999
+Accept: application/json
+
+### Delete Olympic sport by ID (existing)
+
+DELETE http://localhost:8080/api/olympicevents/1
+
+### Delete Olympic sport by ID (not found)
+
+DELETE http://localhost:8080/api/olympicevents/9999

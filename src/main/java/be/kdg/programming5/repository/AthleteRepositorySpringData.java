@@ -37,4 +37,13 @@ public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Inte
         WHERE a.height >= :minHeight AND a.height <= :maxHeight
     """)
     List<Athlete> findByHeightRangeWithCountry(double minHeight, double maxHeight);
+
+    @Query("""
+    SELECT DISTINCT a
+    FROM Athlete a
+    LEFT JOIN FETCH a.country
+    LEFT JOIN FETCH a.medals m
+    LEFT JOIN FETCH m.sport
+""")
+    List<Athlete> findAllWithCountryAndMedals();
 }

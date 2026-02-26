@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import jakarta.transaction.Transactional;
 
 @Service
 public class AthleteServiceSpringDataJpa implements AthleteService {
@@ -24,8 +25,17 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     }
 
     @Override
+    @Transactional
+    public List<OlympicSport> getSportsByAthlete(Athlete athlete) {
+        return athlete.getMedals().stream()
+                .map(Medalist::getSport)
+                .distinct()
+                .toList();
+    }
+
+    @Override
     public List<Athlete> getAthletes() {
-        return athleteRepository.findAllWithCountry();
+        return athleteRepository.findAllWithCountryAndMedals();
     }
 
     @Override
@@ -44,14 +54,6 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     }
 
     @Override
-    public List<OlympicSport> getSportsByAthlete(Athlete athlete) {
-        return athlete.getMedals().stream()
-                .map(Medalist::getSport)
-                .distinct()
-                .toList();
-    }
-
-    @Override
     public void save(Athlete athlete) {
         athleteRepository.save(athlete);
     }
@@ -60,4 +62,5 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     public void deleteById(int id) {
         athleteRepository.deleteById(id);
     }
+
 }
