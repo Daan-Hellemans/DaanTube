@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import be.kdg.programming5.domain.OlympicSport;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface OlympicSportRepositorySpringData extends JpaRepository<OlympicSport, Integer> {
@@ -16,5 +17,12 @@ public interface OlympicSportRepositorySpringData extends JpaRepository<OlympicS
         WHERE s.id = :id
     """)
     Optional<OlympicSport> findByIdWithMedalists(int id);
+    @Query("""
+    SELECT DISTINCT s
+    FROM OlympicSport s
+    LEFT JOIN FETCH s.medalists m
+    LEFT JOIN FETCH m.athlete
+""")
+    List<OlympicSport> findAllWithMedalists();
 
 }

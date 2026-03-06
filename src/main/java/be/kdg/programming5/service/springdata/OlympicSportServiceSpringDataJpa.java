@@ -1,5 +1,6 @@
 package be.kdg.programming5.service.springdata;
 
+import be.kdg.programming5.presentation.controllers.api.dto.OlympicSportDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import be.kdg.programming5.domain.Athlete;
@@ -26,8 +27,9 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<OlympicSport> getSports() {
-        return olympicSportRepositorySpringData.findAll();
+        return olympicSportRepositorySpringData.findAllWithMedalists();
     }
 
     @Override

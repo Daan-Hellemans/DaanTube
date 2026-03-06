@@ -8,5 +8,6 @@ public interface CountryService {
     List<Country> getCountries();
     Country getCountryById(int id);
     void deleteById(int id);
+    Country save(Country country);
 }
 

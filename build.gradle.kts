@@ -23,7 +23,10 @@
         implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
         implementation("org.springframework.boot:spring-boot-starter-validation")
         implementation("org.springframework.boot:spring-boot-starter-webmvc")
-    
+        implementation("org.mapstruct:mapstruct:1.6.3")
+        annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+
+
         developmentOnly("org.springframework.boot:spring-boot-devtools")
         runtimeOnly("org.postgresql:postgresql")
         runtimeOnly("org.webjars:bootstrap:5.3.8")

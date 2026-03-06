@@ -11,33 +11,40 @@
 <div th:replace="~{fragments :: navbar}"></div>
 
 <div class="container mt-4">
+
     <h1 class="text-center mb-3" th:text="#{title.countries}">All Countries</h1>
+    <div class="card mb-4 p-3 shadow-sm">
+        <h5 class="mb-3">Add New Country</h5>
+        <form id="addCountryForm" class="row g-3" enctype="multipart/form-data" method="post" th:action="@{/countries/add}">            <div class="col-md-3">
+                <label class="form-label">Name</label>
+                <input type="text" name="name" id="countryName" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Population (M)</label>
+                <input type="number" name="populationInMillion" id="countryPopulation" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Continent</label>
+                <select name="continent" id="countryContinent" class="form-select" required>
+                    <option th:each="cont : ${continents}" th:value="${cont}" th:text="${cont}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Image</label>
+                <input type="file" name="imageFile" id="countryImage" class="form-control" accept="image/*">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Add Country</button>
+            </div>
+        </form>
+    </div>
     <p class="text-center">
         <strong th:text="#{total.countries}">Total Countries</strong>:
         <span th:text="${#lists.size(countries)}">0</span>
     </p>
 
-    <div th:replace="~{fragments :: buttons}"></div>
-
-    <form class="row g-3 my-3" method="get" th:action="@{/countries}">
-        <div class="col-md-6">
-            <label for="continentFilter" class="form-label" th:text="#{filter.continent}">Filter by continent:</label>
-            <select id="continentFilter" name="continent" class="form-select">
-                <option value="" th:selected="${continentFilter == null}">All</option>
-                <option th:each="cont : ${continents}"
-                        th:value="${cont}"
-                        th:text="${cont}"
-                        th:selected="${cont.name() == continentFilter}">
-                </option>
-            </select>
-        </div>
-        <div class="col-md-2 align-self-end">
-            <button type="submit" class="btn btn-primary w-100" th:text="#{button.filter}">Filter</button>
-        </div>
-    </form>
-
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-        <div class="col" th:each="country : ${countries}">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" id="countriesContainer">
+        <div class="col" th:each="country : ${countries}" th:id="'country-' + ${country.id}">
             <div class="card h-100 shadow-sm">
                 <img th:src="${country.image != null && !#strings.isEmpty(country.image)
                               ? country.image
@@ -59,8 +66,11 @@
             </div>
         </div>
     </div>
+
 </div>
 
 <div th:replace="~{fragments :: footer}"></div>
+<script src="/js/country-add.js"></script>
+
 </body>
 </html>

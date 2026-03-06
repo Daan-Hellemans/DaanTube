@@ -1,14 +1,22 @@
 package be.kdg.programming5.presentation.controllers.api;
 
+import be.kdg.programming5.domain.Continent;
 import be.kdg.programming5.presentation.controllers.api.dto.AthleteDto;
 import be.kdg.programming5.presentation.controllers.api.dto.CountryDto;
+import be.kdg.programming5.presentation.controllers.api.dto.CreateCountryDto;
 import be.kdg.programming5.presentation.controllers.api.dto.MedalistDto;
 import be.kdg.programming5.service.CountryService;
 import be.kdg.programming5.domain.Country;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,6 +51,34 @@ public class CountriesController {
         }
         countryService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+    @PostMapping
+    public ResponseEntity<CountryDto> addCountry(
+            @RequestParam String name,
+            @RequestParam int populationInMillion,
+            @RequestParam Continent continent,
+            @RequestParam(required = false) MultipartFile imageFile
+    ) throws IOException {
+        Country country = new Country();
+        country.setName(name);
+        country.setPopulationInMillion(populationInMillion);
+        country.setContinent(continent);
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            Path uploadPath = Paths.get(System.getProperty("user.dir"), "src", "main", "resources", "static", "images");
+            Files.createDirectories(uploadPath);
+
+            String filename = Paths.get(imageFile.getOriginalFilename()).getFileName().toString();
+            Path filePath = uploadPath.resolve(filename);
+            Files.copy(imageFile.getInputStream(), filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+            country.setImage("/images/" + filename);
+        } else {
+            country.setImage("/images/Unknown_country.png");
+        }
+
+        Country saved = countryService.save(country);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToDto(saved));
     }
     private CountryDto mapToDto(Country country) {
         return new CountryDto(

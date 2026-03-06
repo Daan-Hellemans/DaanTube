@@ -18,18 +18,39 @@ public class CountryServiceSpringDataJpa implements CountryService {
         this.countryRepository = countryRepository;
     }
 
+    @Transactional
     @Override
     public List<Country> getCountries() {
-        return countryRepository.findAllWithAthletes();
+        List<Country> countries = countryRepository.findAllWithAthletes();
+        countries.forEach(country -> country.getAthletes().forEach(athlete -> {
+            athlete.getMedals().forEach(medal -> {
+                medal.getSport().getName();
+            });
+        }));
+        return countries;
     }
 
+    @Transactional
     @Override
     public Country getCountryById(int id) {
-        return countryRepository.findByIdWithAthletes(id).orElse(null);
+        Country country = countryRepository.findByIdWithAthletes(id).orElse(null);
+        if (country != null) {
+            country.getAthletes().forEach(athlete ->
+                    athlete.getMedals().forEach(medal ->
+                            medal.getSport().getName()
+                    )
+            );
+        }
+        return country;
     }
 
     @Override
     public void deleteById(int id) {
         countryRepository.deleteById(id);
     }
+    @Override
+    public Country save(Country country){
+        return countryRepository.save(country);
+    }
+
 }

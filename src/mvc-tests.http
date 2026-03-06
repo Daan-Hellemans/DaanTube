@@ -14,7 +14,7 @@ GET http://localhost:8080/api/athletes/9999
 
 ### 204 No Content - athlete deleted
 
-DELETE http://localhost:8080/api/athletes/1
+DELETE http://localhost:8080/api/athletes/2
 
 ### 404 Not Found - athlete does not exist
 
