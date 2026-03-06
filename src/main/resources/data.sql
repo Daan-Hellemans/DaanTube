@@ -38,3 +38,8 @@ INSERT INTO medalist (athlete_id, sport_id, medal, score) VALUES
 (1, 5, 'BRONZE', 130.2),
 (3, 6, 'SILVER', 6800),
 (6, 1, 'BRONZE', 10.5);
+
+
+INSERT INTO application_user(username, password)
+VALUES( 'Daan', '$2a$12$K/6uomtklaZvHQlvT29tiOnbdlVW3.hzr53X9yXlqiErRArDSc2p.'),
+       ('Alexandra', '$2a$12$CM.z4coRpoLZsby5zGhoD.8XtdQ.ibrQGx3NNQOkptQb6xnuxQPfG');

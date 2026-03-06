@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
     <link rel="icon" type="image/x-icon" href="/images/favicon.png">
     <meta charset="UTF-8">
@@ -13,7 +13,7 @@
 <div class="container mt-4">
 
     <h1 class="text-center mb-3" th:text="#{title.countries}">All Countries</h1>
-    <div class="card mb-4 p-3 shadow-sm">
+    <div class="card mb-4 p-3 shadow-sm" sec:authorize="isAuthenticated()">
         <h5 class="mb-3">Add New Country</h5>
         <form id="addCountryForm" class="row g-3" enctype="multipart/form-data" method="post" th:action="@{/countries/add}">            <div class="col-md-3">
                 <label class="form-label">Name</label>

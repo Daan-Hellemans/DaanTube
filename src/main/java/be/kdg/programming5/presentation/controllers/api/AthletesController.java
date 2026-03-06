@@ -1,7 +1,6 @@
 package be.kdg.programming5.presentation.controllers.api;
 
 import be.kdg.programming5.domain.Athlete;
-import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.presentation.controllers.api.dto.AthleteDto;
 import be.kdg.programming5.presentation.controllers.api.dto.MedalistDto;
 import be.kdg.programming5.service.AthleteService;

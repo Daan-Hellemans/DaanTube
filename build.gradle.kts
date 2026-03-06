@@ -36,6 +36,8 @@
         testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
         testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+        implementation("org.springframework.boot:spring-boot-starter-security")
+        runtimeOnly("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     }
     
     tasks.withType<Test> {

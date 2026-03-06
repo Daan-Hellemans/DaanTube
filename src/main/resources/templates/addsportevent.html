@@ -69,10 +69,10 @@
 
 <div th:replace="~{fragments :: footer}"></div>
 
-<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 <script>
     (function () {
         'use strict'
+
         const forms = document.querySelectorAll('.needs-validation')
         Array.from(forms).forEach(form => {
             form.addEventListener('submit', event => {

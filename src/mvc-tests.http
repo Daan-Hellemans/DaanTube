@@ -4,6 +4,7 @@
 
 GET http://localhost:8080/api/athletes
 
+
 ### 200 OK - returns athlete with ID 1
 
 GET http://localhost:8080/api/athletes/1
