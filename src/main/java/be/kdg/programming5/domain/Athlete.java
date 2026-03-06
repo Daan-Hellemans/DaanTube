@@ -1,6 +1,9 @@
 package be.kdg.programming5.domain;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +26,8 @@ public class Athlete {
     private double height;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "country_id")
+    @JoinColumn(name = "country_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Country country;
 
     @OneToMany(mappedBy = "athlete",orphanRemoval = true)
