@@ -30,8 +30,13 @@ public class Athlete {
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Country country;
 
-    @OneToMany(mappedBy = "athlete",orphanRemoval = true)
+    @OneToMany(mappedBy = "athlete", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Medalist> medals = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id", nullable = true)
+    private User user;
+
 
     public Athlete() {}
 
@@ -71,6 +76,14 @@ public class Athlete {
     public void addMedal(Medalist medal) {
         medals.add(medal);
         medal.setAthlete(this);
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     @Override

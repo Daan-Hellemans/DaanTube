@@ -24,10 +24,11 @@ public class SecurityConfig {
                                 .requestMatchers("/","/home","/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/athletes", "/countries", "/sportevents", "/athletes/*", "/countries/*", "/sportevents/*").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-                                .requestMatchers("/athletes/add", "/sportevents/add", "/countries/delete/**", "/athletes/*/delete", "/api/**").authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/api/countries/**", "/api/olympicevents/**").permitAll()
+                                .requestMatchers("/countries/delete/**", "/sportevents/*/delete").permitAll()
+                                .requestMatchers("/athletes/add", "/sportevents/add", "/api/**").authenticated()
                                 .anyRequest().authenticated()
                 )
-                .csrf(csrf -> csrf.disable())
                 .formLogin(formLogin -> formLogin
                         .loginPage("/login")
                         .defaultSuccessUrl("/home", true)

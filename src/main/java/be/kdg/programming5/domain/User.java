@@ -24,6 +24,9 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private UserRole role;
 
+    @OneToMany(mappedBy = "user")
+    private List<Athlete> athletes;
+
     public User() {
     }
 

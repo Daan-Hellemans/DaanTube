@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <link rel="icon" type="image/x-icon" href="/images/favicon.png">
     <meta charset="UTF-8">
@@ -88,6 +88,7 @@
                         </a>
                         <button type="button"
                                 class="btn btn-danger btn-lg delete-athlete-btn"
+                                sec:authorize="hasRole('ADMIN')"
                                 th:data-id="${athlete.id}">
                             Delete Athlete
                         </button>

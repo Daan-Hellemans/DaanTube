@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const csrfToken = document.querySelector("meta[name='_csrf']").getAttribute("content");
+    const csrfHeader = document.querySelector("meta[name='_csrf_header']").getAttribute("content");
+
     const athletesContainer = document.getElementById("athletes-container");
     const addForm = document.getElementById("addAthleteForm");
     const editForm = document.getElementById("editAthleteForm");
@@ -65,7 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const response = await fetch("/api/athletes", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { 
+                    "Content-Type": "application/json",
+                    [csrfHeader]: csrfToken
+                },
                 body: JSON.stringify(athleteData)
             });
 
@@ -106,7 +112,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const response = await fetch(`/api/athletes/${id}`, {
                 method: "PATCH",
-                headers: { "Content-Type": "application/json" },
+                headers: { 
+                    "Content-Type": "application/json",
+                    [csrfHeader]: csrfToken 
+                },
                 body: JSON.stringify(athleteData)
             });
 
@@ -128,7 +137,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const id = e.target.dataset.id;
             const name = e.target.dataset.name;
             if (confirm(`Are you sure you want to delete ${name}?`)) {
-                const response = await fetch(`/api/athletes/${id}`, { method: "DELETE" });
+                const response = await fetch(`/api/athletes/${id}`, { 
+                    method: "DELETE",
+                    headers: {
+                        [csrfHeader]: csrfToken
+                    }
+                });
+
                 if (response.ok) {
                     document.getElementById(`athlete-col-${id}`).remove();
                 } else {

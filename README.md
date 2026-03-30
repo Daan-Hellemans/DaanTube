@@ -429,14 +429,20 @@ The following users are pre-loaded into the system for testing:
 > All passwords are "password" (hashed using BCrypt in the database).
 
 ## Navigation & Access Control
-- **Public Access**: Any visitor can view the [Home Page](http://localhost:8080/home), [Athletes List](http://localhost:8080/athletes), [Countries List](http://localhost:8080/countries), and individual details.
-- **Authenticated Access**: Operations such as [Adding an Athlete](http://localhost:8080/athletes/add) or [Adding a Sport Event](http://localhost:8080/sportevents/add) require authentication. 
-- **Conditional Content**: On the [Country Details](http://localhost:8080/countries/1) page, logged-in users can see "Admin Insight" (Registry Codes and Private Notes), while anonymous users see only the standard profile.
+
+- **Public Access (Unauthenticated)**: Any visitor can view the [Home Page](http://localhost:8080/home), [Athletes List](http://localhost:8080/athletes), [Countries List](http://localhost:8080/countries), and individual details. However, "Add Athlete", "Edit", and "Delete" buttons are hidden from the UI.
+- **Authenticated Access (USER Role)**: Logged in users gain the ability to add new Athletes and receive ownership of that Athlete. A `USER` can only **Edit** or **Delete** an Athlete that they specifically created (own). Attempting to edit another user's athlete via API will result in a `403 Forbidden`.
+- **Authenticated Access (ADMIN Role)**: `ADMIN` users have full access. They bypass ownership limitations and can edit or delete *any* athlete.
+- **Conditional Content**: On the [Country Details](http://localhost:8080/countries/1) page, authenticated users can see "Admin Insight" (Registry Codes and Private Notes), while anonymous users see only the standard profile.
+
+## Entity Ownership
+- **Mapping**: The `Athlete` entity holds a `@ManyToOne` association with the `application_user` (User entity), acting as the creator and owner. 
+- **Seeding**: The `data.sql` script pre-populates existing athletes by assigning them to existing users so that the backend correctly models pre-existing relationships.
 
 ## Features
 - **Registration**: New users can sign up via the [Registration Page](http://localhost:8080/register).
 - **Custom Login**: A dedicated [Login Page](http://localhost:8080/login) with a quick-reference table for test accounts.
-- **CSRF**: Temporarily disabled for development/testing as requested.
+- **CSRF Active**: **Cross-Site Request Forgery (CSRF)** protection is strictly enabled. Standard Thymeleaf templates automatically mount CSRF tokens into forms. For the dynamic Javascript Fetch API features (like the Modals), `athletes_async.js` seamlessly plucks the CSRF data from `<meta>` header tags and bundles them into the request payload.
 - **Password Hashing**: All passwords are encrypted using `BCryptPasswordEncoder`.
 
 ------------------------------------------------------------------------

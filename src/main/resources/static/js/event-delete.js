@@ -8,7 +8,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!confirm(`Are you sure you want to delete ${sportName}?`)) return;
 
-        fetch(`/api/olympicevents/${sportId}`, { method: "DELETE" })
+        const csrfTokenMeta = document.querySelector("meta[name='_csrf']");
+        const csrfHeaderMeta = document.querySelector("meta[name='_csrf_header']");
+        
+        const headers = {};
+        if (csrfTokenMeta && csrfHeaderMeta) {
+            headers[csrfHeaderMeta.getAttribute("content")] = csrfTokenMeta.getAttribute("content");
+        }
+
+        fetch(`/api/olympicevents/${sportId}`, {
+            method: "DELETE",
+            headers: headers
+        })
             .then(response => {
                 if (response.status === 204) {
                     const card = document.getElementById(`sport-col-${sportId}`);

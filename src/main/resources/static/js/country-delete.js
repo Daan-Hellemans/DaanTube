@@ -12,8 +12,17 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const csrfTokenMeta = document.querySelector("meta[name='_csrf']");
+        const csrfHeaderMeta = document.querySelector("meta[name='_csrf_header']");
+        
+        const headers = {};
+        if (csrfTokenMeta && csrfHeaderMeta) {
+            headers[csrfHeaderMeta.getAttribute("content")] = csrfTokenMeta.getAttribute("content");
+        }
+
         fetch(`/api/countries/${countryId}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers: headers
         })
             .then(response => {
 

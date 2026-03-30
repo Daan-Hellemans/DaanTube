@@ -19,7 +19,7 @@ public class OlympicSport {
     @Enumerated(EnumType.STRING)
     private Category category;
 
-    @OneToMany(mappedBy = "sport", orphanRemoval = true)
+    @OneToMany(mappedBy = "sport", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Medalist> medalists = new ArrayList<>();
 
     public OlympicSport() {}

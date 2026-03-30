@@ -93,6 +93,16 @@ public class Country {
         }
     }
 
+    @PreRemove
+    private void removeCountryFromAthletes() {
+        if (athletes != null) {
+            for (Athlete a : athletes) {
+                a.setCountry(null);
+            }
+        }
+    }
+
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

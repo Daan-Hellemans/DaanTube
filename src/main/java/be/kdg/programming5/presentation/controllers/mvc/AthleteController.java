@@ -1,8 +1,13 @@
 package be.kdg.programming5.presentation.controllers.mvc;
 
 import be.kdg.programming5.domain.OlympicSport;
+import be.kdg.programming5.domain.User;
 import be.kdg.programming5.service.MedalistService;
+import be.kdg.programming5.service.springdata.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,10 +18,12 @@ import be.kdg.programming5.exception.AthleteNotFoundException;
 import be.kdg.programming5.presentation.controllers.mvc.viewmodels.AthleteFormViewModel;
 import be.kdg.programming5.service.AthleteService;
 import be.kdg.programming5.service.CountryService;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.Principal;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -27,12 +34,13 @@ public class AthleteController {
     private final AthleteService athleteService;
     private final CountryService countryService;
     private final MedalistService medalistService;
+    private final UserService userService;
 
-    public AthleteController(AthleteService athleteService, CountryService countryService, MedalistService medalistService) {
+    public AthleteController(AthleteService athleteService, CountryService countryService, MedalistService medalistService, UserService userService) {
         this.athleteService = athleteService;
         this.medalistService = medalistService;
-
         this.countryService = countryService;
+        this.userService = userService;
     }
 
     @GetMapping
@@ -82,7 +90,8 @@ public class AthleteController {
     public String addAthlete(
             @ModelAttribute("athleteForm") @Valid AthleteFormViewModel form,
             BindingResult result,
-            Model model) throws Exception {
+            Model model,
+            Principal principal) throws Exception {
 
         if (result.hasErrors()) {
             model.addAttribute("countries", countryService.getCountries());
@@ -98,6 +107,11 @@ public class AthleteController {
         Country country = countryService.getCountryById(form.getCountryId());
         athlete.setCountry(country);
         country.addAthlete(athlete);
+
+        if (principal != null) {
+            User user = userService.getUserByName(principal.getName()).orElse(null);
+            athlete.setUser(user);
+        }
 
         if (form.getPicture() != null && !form.getPicture().isEmpty()) {
 
@@ -162,8 +176,19 @@ public class AthleteController {
         model.addAttribute("filterTitle", "Athletes between " + min + "m and " + max + "m");
         return "athletes-filtered";
     }
+    
     @PostMapping("/{id}/delete")
-    public String deleteAthlete(@PathVariable int id, Model model) {
+    public String deleteAthlete(@PathVariable int id, Model model, Principal principal) {
+        Athlete athlete = athleteService.getAthleteById(id);
+        if (athlete == null) {
+            model.addAttribute("errorMessage", "Athlete with ID " + id + " not found");
+            return "error-custom";
+        }
+
+        if (!hasPermissionToModify(athlete, principal)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to delete this athlete.");
+        }
+
         try {
             athleteService.deleteById(id);
             logger.info("Deleted athlete with ID " + id);
@@ -175,5 +200,19 @@ public class AthleteController {
         }
     }
 
+    private boolean hasPermissionToModify(Athlete athlete, Principal principal) {
+        if (principal == null) return false;
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (isAdmin) return true;
+
+        if (athlete.getUser() != null) {
+            return athlete.getUser().getUsername().equals(principal.getName());
+        }
+
+        return false;
+    }
 }
