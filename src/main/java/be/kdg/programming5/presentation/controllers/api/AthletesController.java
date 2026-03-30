@@ -1,9 +1,13 @@
 package be.kdg.programming5.presentation.controllers.api;
 
 import be.kdg.programming5.domain.Athlete;
+import be.kdg.programming5.domain.Country;
 import be.kdg.programming5.presentation.controllers.api.dto.AthleteDto;
-import be.kdg.programming5.presentation.controllers.api.dto.MedalistDto;
+import be.kdg.programming5.presentation.mappers.AthleteMapper;
 import be.kdg.programming5.service.AthleteService;
+import be.kdg.programming5.service.CountryService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +18,13 @@ import java.util.List;
 public class AthletesController {
 
     private final AthleteService athleteService;
+    private final CountryService countryService;
+    private final AthleteMapper athleteMapper;
 
-    public AthletesController(AthleteService athleteService) {
+    public AthletesController(AthleteService athleteService, CountryService countryService, AthleteMapper athleteMapper) {
         this.athleteService = athleteService;
+        this.countryService = countryService;
+        this.athleteMapper = athleteMapper;
     }
 
     @GetMapping("/{id}")
@@ -27,8 +35,33 @@ public class AthletesController {
             return ResponseEntity.notFound().build();
         }
 
-        AthleteDto dto = mapToDto(athlete);
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(athleteMapper.toDto(athlete));
+    }
+
+    @PostMapping
+    public ResponseEntity<AthleteDto> createAthlete(@Valid @RequestBody AthleteDto athleteDto) {
+        Athlete athlete = athleteMapper.toEntity(athleteDto);
+        if (athleteDto.countryName() != null) {
+            Country country = countryService.getCountryByName(athleteDto.countryName());
+            athlete.setCountry(country);
+        }
+        athleteService.save(athlete);
+        return ResponseEntity.status(HttpStatus.CREATED).body(athleteMapper.toDto(athlete));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AthleteDto> updateAthlete(@PathVariable int id, @RequestBody AthleteDto athleteDto) {
+        Athlete athlete = athleteService.getAthleteById(id);
+        if (athlete == null) {
+            return ResponseEntity.notFound().build();
+        }
+        athleteMapper.updateEntityFromDto(athleteDto, athlete);
+        if (athleteDto.countryName() != null) {
+            Country country = countryService.getCountryByName(athleteDto.countryName());
+            athlete.setCountry(country);
+        }
+        athleteService.save(athlete);
+        return ResponseEntity.ok(athleteMapper.toDto(athlete));
     }
 
     @DeleteMapping("/{id}")
@@ -62,31 +95,9 @@ public class AthletesController {
         }
 
         List<AthleteDto> dtos = athletes.stream()
-                .map(this::mapToDto)
+                .map(athleteMapper::toDto)
                 .toList();
 
         return ResponseEntity.ok(dtos);
-    }
-    private AthleteDto mapToDto(Athlete athlete) {
-        List<MedalistDto> medalDtos = athlete.getMedals() != null
-                ? athlete.getMedals().stream()
-                .map(m -> new MedalistDto(
-                        m.getSport() != null ? m.getSport().getName() : null,
-                        m.getMedal() != null ? m.getMedal().toString() : null,
-                        m.getScore()
-                ))
-                .toList()
-                : List.of();
-
-        return new AthleteDto(
-                athlete.getId(),
-                athlete.getName(),
-                athlete.isActive(),
-                athlete.getBirthDate(),
-                athlete.getPicture(),
-                athlete.getHeight(),
-                athlete.getCountry() != null ? athlete.getCountry().getName() : null,
-                medalDtos
-        );
     }
 }

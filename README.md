@@ -324,6 +324,123 @@ HTTP/1.1 404 Not Found
 
 ------------------------------------------------------------------------
 
+# Week 3
+
+## Adding an athlete - Created
+```http
+POST http://localhost:8080/api/athletes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "New Test Athlete",
+  "active": true,
+  "birthDate": "2000-01-01",
+  "height": 1.85,
+  "countryName": "Belgium"
+}
+```
+
+```http
+HTTP/1.1 201 Created
+```
+
+## Adding an athlete - Bad Request
+```http
+POST http://localhost:8080/api/athletes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "active": true,
+  "birthDate": "2050-01-01",
+  "height": -1.5
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+```
+
+## Updating an athlete - OK
+```http
+PATCH http://localhost:8080/api/athletes/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Updated Athlete Name",
+  "active": false,
+  "height": 1.90,
+  "countryName": "Norway" // Note: can be full domain reference updates.
+}
+```
+
+```http
+HTTP/1.1 200 OK
+```
+
+## Updating an athlete - Bad Request
+```http
+PATCH http://localhost:8080/api/athletes/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "height": -0.5
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+```
+
+## Updating an athlete - Not Found
+```http
+PATCH http://localhost:8080/api/athletes/9999
+Content-Type: application/json
+Accept: application/json
+
+{
+  "height": 1.80
+}
+```
+
+```http
+HTTP/1.1 404 Not Found
+```
+
+------------------------------------------------------------------------
+
+# Spring Security & User Management
+
+## Seeded Users
+The following users are pre-loaded into the system for testing:
+
+| Username | Password      | Role |
+| :--- |:--------------| :--- |
+| **admin** | password      | ADMIN |
+| **user** | password      | USER |
+| **guest** | password      | USER |
+| **Daan** | DaanHellemans | ADMIN |
+
+> [!NOTE]
+> All passwords are "password" (hashed using BCrypt in the database).
+
+## Navigation & Access Control
+- **Public Access**: Any visitor can view the [Home Page](http://localhost:8080/home), [Athletes List](http://localhost:8080/athletes), [Countries List](http://localhost:8080/countries), and individual details.
+- **Authenticated Access**: Operations such as [Adding an Athlete](http://localhost:8080/athletes/add) or [Adding a Sport Event](http://localhost:8080/sportevents/add) require authentication. 
+- **Conditional Content**: On the [Country Details](http://localhost:8080/countries/1) page, logged-in users can see "Admin Insight" (Registry Codes and Private Notes), while anonymous users see only the standard profile.
+
+## Features
+- **Registration**: New users can sign up via the [Registration Page](http://localhost:8080/register).
+- **Custom Login**: A dedicated [Login Page](http://localhost:8080/login) with a quick-reference table for test accounts.
+- **CSRF**: Temporarily disabled for development/testing as requested.
+- **Password Hashing**: All passwords are encrypted using `BCryptPasswordEncoder`.
+
+------------------------------------------------------------------------
+
 # Author
 
 Daan Hellemans\

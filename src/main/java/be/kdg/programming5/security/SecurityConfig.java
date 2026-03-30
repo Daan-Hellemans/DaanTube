@@ -21,38 +21,28 @@ public class SecurityConfig {
             throws Exception {
         http.authorizeHttpRequests(
                         auths -> auths
+                                .requestMatchers("/","/home","/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/athletes", "/countries", "/sportevents", "/athletes/*", "/countries/*", "/sportevents/*").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/api/**").authenticated()
-                                .requestMatchers(HttpMethod.GET,"/countries/delete/**","/athletes/add","/sportevents/add")
-                                .authenticated()
-                                .requestMatchers(HttpMethod.GET, "/home","/countries","/sportevents","/sportevents/*","/countries/*","/athletes","/athletes/*")
-                                .permitAll()
-                                .requestMatchers(HttpMethod.GET, "/js/**", "/css/**", "/images/**", "/favicon.png").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/home")
-
-                                .permitAll()
-                                .anyRequest()
-                                .authenticated()
+                                .requestMatchers("/athletes/add", "/sportevents/add", "/countries/delete/**", "/athletes/*/delete", "/api/**").authenticated()
+                                .anyRequest().authenticated()
                 )
-                .csrf(httpSecurityCsrfConfigurer -> httpSecurityCsrfConfigurer.disable())
+                .csrf(csrf -> csrf.disable())
                 .formLogin(formLogin -> formLogin
                         .loginPage("/login")
                         .defaultSuccessUrl("/home", true)
                         .failureUrl("/login?error")
                         .permitAll()
                 )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                )
                 .exceptionHandling(exceptionHandling ->
                         exceptionHandling.authenticationEntryPoint(
-                                (request, response, exception) -> {
-                                    if (request.getRequestURI().startsWith("/api")) {
-                                        response.setStatus(HttpStatus.FORBIDDEN.value());
-                                    } else {
-                                        response.sendRedirect(request.getContextPath() + "/login");
-                                    }
-                                }))
-                .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout"));
+                                new LoginUrlAuthenticationEntryPoint("/login")
+                        ));
 
         return http.build();
     }

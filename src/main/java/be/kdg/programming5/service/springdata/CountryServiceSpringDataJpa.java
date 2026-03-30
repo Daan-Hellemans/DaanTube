@@ -1,7 +1,6 @@
 package be.kdg.programming5.service.springdata;
 
 import jakarta.transaction.Transactional;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import be.kdg.programming5.domain.Country;
 import be.kdg.programming5.repository.CountryRepositorySpringData;
@@ -51,6 +50,11 @@ public class CountryServiceSpringDataJpa implements CountryService {
     @Override
     public Country save(Country country){
         return countryRepository.save(country);
+    }
+
+    @Override
+    public Country getCountryByName(String name) {
+        return countryRepository.findByName(name).orElse(null);
     }
 
 }

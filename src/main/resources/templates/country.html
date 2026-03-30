@@ -62,11 +62,18 @@
                         </li>
                     </ul>
 
+                    <div class="mt-4 p-3 bg-warning bg-opacity-10 border border-warning rounded" sec:authorize="isAuthenticated()">
+                        <h6 class="text-warning-emphasis"><i class="bi bi-shield-lock"></i> Admin Insight</h6>
+                        <p class="mb-1"><strong>Registry Code:</strong> <span th:text="${country.officialRegistryCode}">N/A</span></p>
+                        <p class="mb-0"><strong>Private Notes:</strong> <span th:text="${country.adminNotes}">No notes available.</span></p>
+                    </div>
+
                     <div class="d-flex gap-2 mt-3 align-items-center">
-                        <a href="/countries" class="btn btn-secondary btn-sm">
+                        <a th:href="@{/countries}" class="btn btn-secondary btn-sm">
                             <i class="bi bi-arrow-left"></i> <span th:text="#{button.back}">Back</span>
                         </a>
                         <form th:action="@{'/countries/delete/' + ${country.id}}" method="post" class="d-inline"
+                              sec:authorize="isAuthenticated()"
                               onsubmit="return confirm('Are you sure you want to delete this country?');">
                             <button type="submit" class="btn btn-danger btn-sm">
                                 <i class="bi bi-trash"></i> <span th:text="#{button.delete_country}">Delete</span>

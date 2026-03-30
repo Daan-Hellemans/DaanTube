@@ -41,4 +41,5 @@ public interface CountryRepositorySpringData extends JpaRepository<Country, Inte
 """)
     Optional<Country> findByIdWithAthletesAndMedals(@Param("id") int id);
 
+    Optional<Country> findByName(String name);
 }

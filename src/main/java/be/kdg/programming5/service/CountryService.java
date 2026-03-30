@@ -9,5 +9,6 @@ public interface CountryService {
     Country getCountryById(int id);
     void deleteById(int id);
     Country save(Country country);
+    Country getCountryByName(String name);
 }
 

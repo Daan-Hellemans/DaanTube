@@ -20,6 +20,10 @@ public class Country {
 
     private String image;
 
+    private String officialRegistryCode;
+
+    private String adminNotes;
+
     @Enumerated(EnumType.STRING)
     private Continent continent;
 
@@ -60,6 +64,22 @@ public class Country {
 
     public List<Athlete> getAthletes() { return athletes; }
     public void setAthletes(List<Athlete> athletes) { this.athletes = athletes; }
+
+    public String getOfficialRegistryCode() {
+        return officialRegistryCode;
+    }
+
+    public void setOfficialRegistryCode(String officialRegistryCode) {
+        this.officialRegistryCode = officialRegistryCode;
+    }
+
+    public String getAdminNotes() {
+        return adminNotes;
+    }
+
+    public void setAdminNotes(String adminNotes) {
+        this.adminNotes = adminNotes;
+    }
 
     public void addAthlete(Athlete athlete) {
         if (athletes == null) {

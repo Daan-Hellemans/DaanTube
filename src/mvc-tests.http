@@ -65,3 +65,63 @@ DELETE http://localhost:8080/api/olympicevents/1
 ### Delete Olympic sport by ID (not found)
 
 DELETE http://localhost:8080/api/olympicevents/9999
+
+### Add new athlete (201 Created)
+
+POST http://localhost:8080/api/athletes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "New Test Athlete",
+  "active": true,
+  "birthDate": "2000-01-01",
+  "height": 1.85,
+  "countryName": "Belgium"
+}
+
+### Add new athlete - Bad Request (400)
+
+POST http://localhost:8080/api/athletes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "",
+  "active": true,
+  "birthDate": "2050-01-01",
+  "height": -1.5
+}
+
+### Update existing athlete (200 OK)
+
+PATCH http://localhost:8080/api/athletes/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Updated Athlete Name",
+  "active": false,
+  "height": 1.90,
+  "countryName": "Norway"
+}
+
+### Update athlete - Bad Request (400)
+
+PATCH http://localhost:8080/api/athletes/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "height": -0.5
+}
+
+### Update athlete - Not Found (404)
+
+PATCH http://localhost:8080/api/athletes/9999
+Content-Type: application/json
+Accept: application/json
+
+{
+  "height": 1.80
+}
