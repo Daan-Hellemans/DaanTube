@@ -4,9 +4,9 @@ import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.domain.Medal;
 import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
-import be.kdg.programming5.repository.AthleteRepositorySpringData;
+import be.kdg.programming5.repository.AthleteRepository;
 import be.kdg.programming5.repository.MedalistRepository;
-import be.kdg.programming5.repository.OlympicSportRepositorySpringData;
+import be.kdg.programming5.repository.OlympicSportRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,13 +29,13 @@ class AthleteServiceTest {
     private AthleteService athleteService;
 
     @Autowired
-    private AthleteRepositorySpringData athleteRepository;
+    private AthleteRepository athleteRepository;
 
     @Autowired
     private MedalistRepository medalistRepository;
 
     @Autowired
-    private OlympicSportRepositorySpringData sportRepository;
+    private OlympicSportRepository sportRepository;
 
     @Autowired
     private EntityManager entityManager;

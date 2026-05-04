@@ -17,7 +17,7 @@
                 <div class="card-body">
                     <h2 class="card-title text-center mb-4" th:text="#{sport.add.title}">Add a New Sport Event</h2>
                     <hr>
-                    <form th:action="@{/sportevents/add}" th:object="${sportForm}" method="post" class="needs-validation" novalidate>
+                    <form th:action="@{/olympicsports/add}" th:object="${sportForm}" method="post" class="needs-validation" novalidate>
 
                         <div class="mb-3">
                             <label for="name" class="form-label" th:text="#{label.eventname}">Event Name:</label>
@@ -52,7 +52,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between mt-4">
-                            <a th:href="@{/sportevents}" class="btn btn-outline-secondary">
+                            <a th:href="@{/olympicsports}" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left"></i> <span th:text="#{button.back}">Back</span>
                             </a>
                             <button type="submit" class="btn btn-primary">

@@ -29,13 +29,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class AthleteRepositoryTest {
 
     @Autowired
-    private AthleteRepositorySpringData athleteRepository;
+    private AthleteRepository athleteRepository;
 
     @Autowired
-    private CountryRepositorySpringData countryRepository;
+    private CountryRepository countryRepository;
 
     @Autowired
-    private OlympicSportRepositorySpringData olympicSportRepository;
+    private OlympicSportRepository olympicSportRepository;
 
     @Autowired
     private UserRepository userRepository;

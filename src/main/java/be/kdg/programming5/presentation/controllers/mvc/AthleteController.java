@@ -33,12 +33,10 @@ public class AthleteController {
     private final Logger logger = Logger.getLogger(this.getClass().getName());
     private final AthleteService athleteService;
     private final CountryService countryService;
-    private final MedalistService medalistService;
     private final UserService userService;
 
-    public AthleteController(AthleteService athleteService, CountryService countryService, MedalistService medalistService, UserService userService) {
+    public AthleteController(AthleteService athleteService, CountryService countryService, UserService userService) {
         this.athleteService = athleteService;
-        this.medalistService = medalistService;
         this.countryService = countryService;
         this.userService = userService;
     }
@@ -104,7 +102,8 @@ public class AthleteController {
         athlete.setBirthDate(form.getBirthDate());
         athlete.setHeight(form.getHeight());
 
-        Country country = countryService.getCountryById(form.getCountryId());
+        Country country = countryService.getCountryById(form.getCountryId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Country not found"));
         athlete.setCountry(country);
         country.addAthlete(athlete);
 
@@ -150,10 +149,8 @@ public class AthleteController {
 
     @GetMapping("/{id}")
     public String showAthleteDetails(@PathVariable int id, Model model) {
-        Athlete athlete = athleteService.getAthleteById(id);
-        if (athlete == null) {
-            throw new AthleteNotFoundException("Athlete with ID " + id + " not found");
-        }
+        Athlete athlete = athleteService.getAthleteById(id)
+                .orElseThrow(() -> new AthleteNotFoundException("Athlete with ID " + id + " not found"));
 
         List<OlympicSport> sports = athleteService.getSportsByAthlete(athlete);
 
@@ -179,11 +176,8 @@ public class AthleteController {
     
     @PostMapping("/{id}/delete")
     public String deleteAthlete(@PathVariable int id, Model model, Principal principal) {
-        Athlete athlete = athleteService.getAthleteById(id);
-        if (athlete == null) {
-            model.addAttribute("errorMessage", "Athlete with ID " + id + " not found");
-            return "error-custom";
-        }
+        Athlete athlete = athleteService.getAthleteById(id)
+                .orElseThrow(() -> new AthleteNotFoundException("Athlete with ID " + id + " not found"));
 
         if (!hasPermissionToModify(athlete, principal)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to delete this athlete.");

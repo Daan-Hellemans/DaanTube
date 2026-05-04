@@ -36,8 +36,8 @@ public class GlobalExceptionHandler {
         return "error-general";
     }
 
-    @ExceptionHandler(SportEventNotFoundException.class)
-    public String handleSportEventNotFound(SportEventNotFoundException ex, Model model) {
+    @ExceptionHandler(OlympicSportNotFoundException.class)
+    public String handleSportEventNotFound(OlympicSportNotFoundException ex, Model model) {
         logger.error("Sport event not found: ", ex);
         model.addAttribute("errorMessage", ex.getMessage());
         return "error-general";

@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/olympicevents")
-public class OlympicEventsController {
+@RequestMapping("/api/olympicsports")
+public class OlympicSportsController {
 
     private final OlympicSportService sportService;
 
-    public OlympicEventsController(OlympicSportService sportService) {
+    public OlympicSportsController(OlympicSportService sportService) {
         this.sportService = sportService;
     }
 
@@ -30,21 +30,17 @@ public class OlympicEventsController {
 
     @GetMapping("/{id}")
     public ResponseEntity<OlympicSportDto> getOlympicSportById(@PathVariable int id) {
-        OlympicSport sport = sportService.getOlympicSportByIdWithMedalists(id);
-        if (sport == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(mapToDto(sport));
+        return sportService.getOlympicSportByIdWithMedalists(id)
+                .map(sport -> ResponseEntity.ok(mapToDto(sport)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOlympicSportById(@PathVariable int id) {
-        OlympicSport sport = sportService.getOlympicSportByIdWithMedalists(id);
-        if (sport == null) {
-            return ResponseEntity.notFound().build();
-        }
-        sportService.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return sportService.getOlympicSportByIdWithMedalists(id).map(sport -> {
+            sportService.deleteById(id);
+            return ResponseEntity.noContent().<Void>build();
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     private OlympicSportDto mapToDto(OlympicSport sport) {

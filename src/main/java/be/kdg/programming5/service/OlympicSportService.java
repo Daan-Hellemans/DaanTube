@@ -5,6 +5,7 @@ import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.presentation.controllers.api.dto.OlympicSportDto;
 
 import java.util.List;
+import java.util.Optional;
 
 
 public interface OlympicSportService {
@@ -12,7 +13,7 @@ public interface OlympicSportService {
     List<OlympicSport> getSports();
     List<OlympicSport> findByOptionalFilters(Category category, Integer year);
     void save(OlympicSport sport);
-    OlympicSport getOlympicSportById(Integer id);
+    Optional<OlympicSport> getOlympicSportById(Integer id);
     void deleteById(Integer id);
-    OlympicSport getOlympicSportByIdWithMedalists(Integer id);
-    }
+    Optional<OlympicSport> getOlympicSportByIdWithMedalists(Integer id);
+}

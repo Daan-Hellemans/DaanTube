@@ -7,9 +7,10 @@ import org.springframework.stereotype.Repository;
 import be.kdg.programming5.domain.Athlete;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Integer> {
+public interface AthleteRepository extends JpaRepository<Athlete, Integer> {
 
     List<Athlete> findByActiveTrue();
 
@@ -28,7 +29,7 @@ public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Inte
         LEFT JOIN FETCH m.sport
         WHERE a.id = :id
     """)
-    Athlete findByIdWithDetails(int id);
+    Optional<Athlete> findByIdWithDetails(int id);
 
     @Query("""
         SELECT DISTINCT a

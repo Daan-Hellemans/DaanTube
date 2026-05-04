@@ -16,6 +16,7 @@ public interface AthleteMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "country", ignore = true)
     @Mapping(target = "medalists", ignore = true)
+    @Mapping(target = "user", ignore = true)
     Athlete toEntity(AthleteDto dto);
 
     @Mapping(target = "sportName", source = "sport.name")
@@ -26,5 +27,6 @@ public interface AthleteMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "country", ignore = true)
     @Mapping(target = "medalists", ignore = true)
+    @Mapping(target = "user", ignore = true)
     void updateEntityFromDto(AthleteDto dto, @MappingTarget Athlete athlete);
 }

@@ -38,10 +38,8 @@ public class CountryController {
     }
     @GetMapping("/{id}")
     public String showCountryDetails(@PathVariable int id, Model model) {
-        Country country = countryService.getCountryById(id);
-        if (country == null) {
-            throw new CountryNotFoundException("Country with ID " + id + " not found");
-        }
+        Country country = countryService.getCountryById(id)
+                .orElseThrow(() -> new CountryNotFoundException("Country with ID " + id + " not found"));
         model.addAttribute("country", country);
         return "country";
     }

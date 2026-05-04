@@ -35,20 +35,16 @@ public class CountriesController {
     }
     @GetMapping("/{id}")
     public ResponseEntity<CountryDto> getCountry(@PathVariable int id) {
-        Country country = countryService.getCountryById(id);
-        if (country == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(mapToDto(country));
+        return countryService.getCountryById(id)
+                .map(country -> ResponseEntity.ok(mapToDto(country)))
+                .orElse(ResponseEntity.notFound().build());
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCountry(@PathVariable int id) {
-        Country country = countryService.getCountryById(id);
-        if (country == null) {
-            return ResponseEntity.notFound().build();
-        }
-        countryService.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return countryService.getCountryById(id).map(country -> {
+            countryService.deleteById(id);
+            return ResponseEntity.noContent().<Void>build();
+        }).orElse(ResponseEntity.notFound().build());
     }
     @PostMapping
     public ResponseEntity<CountryDto> addCountry(

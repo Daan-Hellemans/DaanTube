@@ -3,17 +3,18 @@ package be.kdg.programming5.service.springdata;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import be.kdg.programming5.domain.Country;
-import be.kdg.programming5.repository.CountryRepositorySpringData;
+import be.kdg.programming5.repository.CountryRepository;
 import be.kdg.programming5.service.CountryService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
-public class CountryServiceSpringDataJpa implements CountryService {
+public class CountryServiceImpl implements CountryService {
 
-    private final CountryRepositorySpringData countryRepository;
+    private final CountryRepository countryRepository;
 
-    public CountryServiceSpringDataJpa(CountryRepositorySpringData countryRepository) {
+    public CountryServiceImpl(CountryRepository countryRepository) {
         this.countryRepository = countryRepository;
     }
 
@@ -31,16 +32,16 @@ public class CountryServiceSpringDataJpa implements CountryService {
 
     @Transactional
     @Override
-    public Country getCountryById(int id) {
-        Country country = countryRepository.findByIdWithAthletes(id).orElse(null);
-        if (country != null) {
+    public Optional<Country> getCountryById(int id) {
+        Optional<Country> countryOpt = countryRepository.findByIdWithAthletes(id);
+        countryOpt.ifPresent(country -> 
             country.getAthletes().forEach(athlete ->
-                    athlete.getMedalists().forEach(medal ->
-                            medal.getSport().getName()
-                    )
-            );
-        }
-        return country;
+                athlete.getMedalists().forEach(medal ->
+                    medal.getSport().getName()
+                )
+            )
+        );
+        return countryOpt;
     }
 
     @Override
@@ -53,8 +54,8 @@ public class CountryServiceSpringDataJpa implements CountryService {
     }
 
     @Override
-    public Country getCountryByName(String name) {
-        return countryRepository.findByName(name).orElse(null);
+    public Optional<Country> getCountryByName(String name) {
+        return countryRepository.findByName(name);
     }
 
 }

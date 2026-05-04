@@ -6,18 +6,19 @@ import be.kdg.programming5.repository.MedalistRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import be.kdg.programming5.domain.Athlete;
-import be.kdg.programming5.repository.AthleteRepositorySpringData;
+import be.kdg.programming5.repository.AthleteRepository;
 import be.kdg.programming5.service.AthleteService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
-public class AthleteServiceSpringDataJpa implements AthleteService {
+public class AthleteServiceImpl implements AthleteService {
 
-    private final AthleteRepositorySpringData athleteRepository;
+    private final AthleteRepository athleteRepository;
     private final MedalistRepository medalistRepository;
 
-    public AthleteServiceSpringDataJpa(AthleteRepositorySpringData athleteRepository,
+    public AthleteServiceImpl(AthleteRepository athleteRepository,
                                        MedalistRepository medalistRepository) {
         this.athleteRepository = athleteRepository;
         this.medalistRepository = medalistRepository;
@@ -26,12 +27,12 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     @Override
     @Transactional
     public List<OlympicSport> getSportsByAthlete(Athlete athlete) {
-        Athlete fullAthlete = athleteRepository.findByIdWithDetails(athlete.getId());
-        if (fullAthlete == null) return List.of();
-        return fullAthlete.getMedalists().stream()
-                .map(Medalist::getSport)
-                .distinct()
-                .toList();
+        return athleteRepository.findByIdWithDetails(athlete.getId())
+                .map(fullAthlete -> fullAthlete.getMedalists().stream()
+                        .map(Medalist::getSport)
+                        .distinct()
+                        .toList())
+                .orElse(List.of());
     }
 
     @Override
@@ -40,7 +41,7 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     }
 
     @Override
-    public Athlete getAthleteById(int id) {
+    public Optional<Athlete> getAthleteById(int id) {
         return athleteRepository.findByIdWithDetails(id);
     }
 
@@ -62,11 +63,10 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     @Override
     @Transactional
     public void deleteById(int id) {
-        Athlete athlete = athleteRepository.findByIdWithDetails(id);
-        if (athlete != null) {
+        athleteRepository.findByIdWithDetails(id).ifPresent(athlete -> {
             medalistRepository.deleteAll(athlete.getMedalists());
             athleteRepository.delete(athlete);
-        }
+        });
     }
 
 }

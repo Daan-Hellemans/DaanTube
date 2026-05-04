@@ -1,6 +1,6 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('addCountryForm');
+const form = document.getElementById('addCountryForm');
 
+if (form) {
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
 
@@ -45,4 +45,4 @@ document.addEventListener('DOMContentLoaded', () => {
             alert(err.message);
         }
     });
-});
+}

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
-public interface OlympicSportRepositorySpringData extends JpaRepository<OlympicSport, Integer> {
+public interface OlympicSportRepository extends JpaRepository<OlympicSport, Integer> {
 
     @Query("""
         SELECT DISTINCT s

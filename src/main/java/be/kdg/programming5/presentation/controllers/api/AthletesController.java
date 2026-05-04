@@ -36,21 +36,17 @@ public class AthletesController {
 
     @GetMapping("/{id}")
     public ResponseEntity<AthleteDto> getAthlete(@PathVariable int id) {
-        Athlete athlete = athleteService.getAthleteById(id);
-
-        if (athlete == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(athleteMapper.toDto(athlete));
+        return athleteService.getAthleteById(id)
+                .map(athlete -> ResponseEntity.ok(athleteMapper.toDto(athlete)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<AthleteDto> createAthlete(@Valid @RequestBody AthleteDto athleteDto, Principal principal) {
         Athlete athlete = athleteMapper.toEntity(athleteDto);
         if (athleteDto.countryName() != null) {
-            Country country = countryService.getCountryByName(athleteDto.countryName());
-            athlete.setCountry(country);
+            countryService.getCountryByName(athleteDto.countryName())
+                    .ifPresent(athlete::setCountry);
         }
 
         if (principal != null) {
@@ -64,38 +60,31 @@ public class AthletesController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<AthleteDto> updateAthlete(@PathVariable int id, @RequestBody AthleteDto athleteDto, Principal principal) {
-        Athlete athlete = athleteService.getAthleteById(id);
-        if (athlete == null) {
-            return ResponseEntity.notFound().build();
-        }
+        return athleteService.getAthleteById(id).map(athlete -> {
+            if (!hasPermissionToModify(athlete, principal)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).<AthleteDto>build();
+            }
 
-        if (!hasPermissionToModify(athlete, principal)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        athleteMapper.updateEntityFromDto(athleteDto, athlete);
-        if (athleteDto.countryName() != null) {
-            Country country = countryService.getCountryByName(athleteDto.countryName());
-            athlete.setCountry(country);
-        }
-        athleteService.save(athlete);
-        return ResponseEntity.ok(athleteMapper.toDto(athlete));
+            athleteMapper.updateEntityFromDto(athleteDto, athlete);
+            if (athleteDto.countryName() != null) {
+                countryService.getCountryByName(athleteDto.countryName())
+                        .ifPresent(athlete::setCountry);
+            }
+            athleteService.save(athlete);
+            return ResponseEntity.ok(athleteMapper.toDto(athlete));
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAthlete(@PathVariable int id, Principal principal) {
-        Athlete athlete = athleteService.getAthleteById(id);
+        return athleteService.getAthleteById(id).map(athlete -> {
+            if (!hasPermissionToModify(athlete, principal)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).<Void>build();
+            }
 
-        if (athlete == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        if (!hasPermissionToModify(athlete, principal)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-
-        athleteService.deleteById(id);
-        return ResponseEntity.noContent().build();
+            athleteService.deleteById(id);
+            return ResponseEntity.noContent().<Void>build();
+        }).orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping

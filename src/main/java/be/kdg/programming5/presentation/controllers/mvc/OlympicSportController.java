@@ -10,7 +10,7 @@ import be.kdg.programming5.domain.Category;
 import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.domain.Medal;
-import be.kdg.programming5.exception.SportEventNotFoundException;
+import be.kdg.programming5.exception.OlympicSportNotFoundException;
 import be.kdg.programming5.presentation.controllers.mvc.viewmodels.OlympicSportViewModel;
 import be.kdg.programming5.service.AthleteService;
 import be.kdg.programming5.service.OlympicSportService;
@@ -18,13 +18,13 @@ import be.kdg.programming5.service.OlympicSportService;
 import java.util.List;
 
 @Controller
-@RequestMapping("/sportevents")
-public class OlympicEventController {
+@RequestMapping("/olympicsports")
+public class OlympicSportController {
 
     private final OlympicSportService olympicSportService;
     private final AthleteService athleteService;
 
-    public OlympicEventController(OlympicSportService olympicSportService,
+    public OlympicSportController(OlympicSportService olympicSportService,
                                   AthleteService athleteService) {
         this.olympicSportService = olympicSportService;
         this.athleteService = athleteService;
@@ -43,9 +43,9 @@ public class OlympicEventController {
         }
 
         model.addAttribute("sports", sports);
-        model.addAttribute("categoryFilter", category);
-        model.addAttribute("categories", Category.values());
-        return "sportevents";
+        model.addAttribute("selectedCategory", category);
+
+        return "olympicsports";
     }
 
     @GetMapping("/add")
@@ -54,7 +54,7 @@ public class OlympicEventController {
         model.addAttribute("categories", Category.values());
         model.addAttribute("allAthletes", athleteService.getAthletes());
         model.addAttribute("medals", Medal.values());
-        return "addsportevent";
+        return "addolympicsport";
     }
 
     @PostMapping("/add")
@@ -64,7 +64,7 @@ public class OlympicEventController {
             model.addAttribute("categories", Category.values());
             model.addAttribute("allAthletes", athleteService.getAthletes());
             model.addAttribute("medals", Medal.values());
-            return "addsportevent";
+            return "addolympicsport";
         }
 
         OlympicSport sport = new OlympicSport();
@@ -77,43 +77,38 @@ public class OlympicEventController {
                 Integer athleteId = form.getWinnerIds().get(i);
                 Medal medal = form.getWinnerMedals().get(i);
 
-                Athlete athlete = athleteService.getAthleteById(athleteId);
-                if (athlete != null) {
+                int index = i;
+                athleteService.getAthleteById(athleteId).ifPresent(athlete -> {
                     Medalist medalist = new Medalist();
                     medalist.setAthlete(athlete);
                     medalist.setSport(sport);
                     medalist.setMedal(medal);
-                    medalist.setScore(form.getWinnerScores() != null ? form.getWinnerScores().get(i) : 0.0);
+                    medalist.setScore(form.getWinnerScores() != null ? form.getWinnerScores().get(index) : 0.0);
 
                     sport.addMedalist(medalist);
                     athlete.getMedalists().add(medalist);
-                }
+                });
             }
         }
 
         olympicSportService.save(sport);
 
-        return "redirect:/sportevents";
+        return "redirect:/olympicsports";
     }
     @GetMapping("/{id}")
     public String showSportDetails(@PathVariable int id, Model model) {
-        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id);
-
-        if (sport == null) {
-            throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
-        }
+        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id)
+                .orElseThrow(() -> new OlympicSportNotFoundException("Sport event with ID " + id + " not found"));
 
         model.addAttribute("sport", sport);
-        return "sportevent";
+        return "olympicsport";
     }
 
     @PostMapping("/{id}/delete")
     public String deleteSportEvent(@PathVariable int id) {
-        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id);
-        if (sport == null) {
-            throw new SportEventNotFoundException("Sport event with ID " + id + " not found");
-        }
+        OlympicSport sport = olympicSportService.getOlympicSportByIdWithMedalists(id)
+                .orElseThrow(() -> new OlympicSportNotFoundException("Sport event with ID " + id + " not found"));
         olympicSportService.deleteById(id);
-        return "redirect:/sportevents";
+        return "redirect:/olympicsports";
     }
 }

@@ -5,10 +5,11 @@ import be.kdg.programming5.domain.OlympicSport;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface AthleteService {
     List<Athlete> getAthletes();
-    Athlete getAthleteById(int id);
+    Optional<Athlete> getAthleteById(int id);
     List<Athlete> findActiveAthletes();
     List<Athlete> findByHeightRange(double min, double max);
     List<OlympicSport> getSportsByAthlete(Athlete athlete);

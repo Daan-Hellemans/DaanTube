@@ -6,47 +6,48 @@ import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.domain.Category;
 import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
-import be.kdg.programming5.repository.AthleteRepositorySpringData;
+import be.kdg.programming5.repository.AthleteRepository;
 import be.kdg.programming5.repository.MedalistRepository;
-import be.kdg.programming5.repository.OlympicSportRepositorySpringData;
+import be.kdg.programming5.repository.OlympicSportRepository;
 import be.kdg.programming5.service.OlympicSportService;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
+public class OlympicSportServiceImpl implements OlympicSportService {
 
-    private final OlympicSportRepositorySpringData olympicSportRepositorySpringData;
-    private final AthleteRepositorySpringData athleteRepositorySpringData;
+    private final OlympicSportRepository olympicSportRepository;
+    private final AthleteRepository athleteRepository;
     private final MedalistRepository medalistRepository;
 
-    public OlympicSportServiceSpringDataJpa(OlympicSportRepositorySpringData olympicSportRepositorySpringData,
-                                            AthleteRepositorySpringData athleteRepositorySpringData,
+    public OlympicSportServiceImpl(OlympicSportRepository olympicSportRepository,
+                                            AthleteRepository athleteRepository,
                                             MedalistRepository medalistRepository) {
-        this.olympicSportRepositorySpringData = olympicSportRepositorySpringData;
-        this.athleteRepositorySpringData = athleteRepositorySpringData;
+        this.olympicSportRepository = olympicSportRepository;
+        this.athleteRepository = athleteRepository;
         this.medalistRepository = medalistRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<OlympicSport> getSports() {
-        return olympicSportRepositorySpringData.findAllWithMedalists();
+        return olympicSportRepository.findAllWithMedalists();
     }
 
     @Override
-    public OlympicSport getOlympicSportById(Integer id) {
-        return olympicSportRepositorySpringData.findById(id).orElse(null);
+    public Optional<OlympicSport> getOlympicSportById(Integer id) {
+        return olympicSportRepository.findById(id);
     }
 
     @Override
     @Transactional
     public void save(OlympicSport sport) {
-        OlympicSport savedSport = olympicSportRepositorySpringData.save(sport);
+        OlympicSport savedSport = olympicSportRepository.save(sport);
         if (sport.getMedalists() != null) {
             sport.getMedalists().forEach(medal -> {
-                Athlete managedAthlete = athleteRepositorySpringData.findById(medal.getAthlete().getId())
+                Athlete managedAthlete = athleteRepository.findById(medal.getAthlete().getId())
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Athlete not found: " + medal.getAthlete().getId()));
                 medal.setAthlete(managedAthlete);
@@ -62,7 +63,7 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
 
     @Override
     public List<OlympicSport> findByOptionalFilters(Category category, Integer year) {
-        return olympicSportRepositorySpringData.findAll().stream()
+        return olympicSportRepository.findAll().stream()
                 .filter(sport -> (category == null || sport.getCategory() == category) &&
                         (year == null || (sport.getEventDate() != null && sport.getEventDate().getYear() == year)))
                 .collect(Collectors.toList());
@@ -71,8 +72,7 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     @Override
     @Transactional
     public void deleteById(Integer id) {
-        OlympicSport sport = olympicSportRepositorySpringData.findByIdWithMedalists(id).orElse(null);
-        if (sport != null) {
+        olympicSportRepository.findByIdWithMedalists(id).ifPresent(sport -> {
             if (sport.getMedalists() != null) {
                 sport.getMedalists().forEach(m -> {
                     if (m.getAthlete() != null) {
@@ -81,13 +81,12 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
                 });
                 medalistRepository.deleteAll(sport.getMedalists());
             }
-            olympicSportRepositorySpringData.deleteById(id);
-        }
+            olympicSportRepository.deleteById(id);
+        });
     }
+
     @Override
-        public OlympicSport getOlympicSportByIdWithMedalists(Integer id) {
-        return olympicSportRepositorySpringData
-                .findByIdWithMedalists(id)
-                .orElse(null);
+    public Optional<OlympicSport> getOlympicSportByIdWithMedalists(Integer id) {
+        return olympicSportRepository.findByIdWithMedalists(id);
     }
 }
