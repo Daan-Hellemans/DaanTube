@@ -22,7 +22,7 @@ public class CountryServiceSpringDataJpa implements CountryService {
     public List<Country> getCountries() {
         List<Country> countries = countryRepository.findAllWithAthletes();
         countries.forEach(country -> country.getAthletes().forEach(athlete -> {
-            athlete.getMedals().forEach(medal -> {
+            athlete.getMedalists().forEach(medal -> {
                 medal.getSport().getName();
             });
         }));
@@ -35,7 +35,7 @@ public class CountryServiceSpringDataJpa implements CountryService {
         Country country = countryRepository.findByIdWithAthletes(id).orElse(null);
         if (country != null) {
             country.getAthletes().forEach(athlete ->
-                    athlete.getMedals().forEach(medal ->
+                    athlete.getMedalists().forEach(medal ->
                             medal.getSport().getName()
                     )
             );

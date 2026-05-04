@@ -28,7 +28,7 @@ public interface CountryRepositorySpringData extends JpaRepository<Country, Inte
     SELECT DISTINCT c
     FROM Country c
     LEFT JOIN FETCH c.athletes a
-    LEFT JOIN FETCH a.medals
+    LEFT JOIN FETCH a.medalists
 """)
     List<Country> findAllWithAthletesAndMedals();
 
@@ -36,7 +36,7 @@ public interface CountryRepositorySpringData extends JpaRepository<Country, Inte
     SELECT c
     FROM Country c
     LEFT JOIN FETCH c.athletes a
-    LEFT JOIN FETCH a.medals
+    LEFT JOIN FETCH a.medalists
     WHERE c.id = :id
 """)
     Optional<Country> findByIdWithAthletesAndMedals(@Param("id") int id);

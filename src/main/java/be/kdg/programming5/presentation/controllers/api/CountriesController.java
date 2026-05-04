@@ -3,11 +3,9 @@ package be.kdg.programming5.presentation.controllers.api;
 import be.kdg.programming5.domain.Continent;
 import be.kdg.programming5.presentation.controllers.api.dto.AthleteDto;
 import be.kdg.programming5.presentation.controllers.api.dto.CountryDto;
-import be.kdg.programming5.presentation.controllers.api.dto.CreateCountryDto;
 import be.kdg.programming5.presentation.controllers.api.dto.MedalistDto;
 import be.kdg.programming5.service.CountryService;
 import be.kdg.programming5.domain.Country;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -97,8 +95,8 @@ public class CountriesController {
                                 a.getPicture(),
                                 a.getHeight(),
                                 a.getCountry() != null ? a.getCountry().getName() : null,
-                                a.getMedals() != null
-                                        ? a.getMedals().stream()
+                                a.getMedalists() != null
+                                        ? a.getMedalists().stream()
                                         .map(m -> new MedalistDto(
                                                 m.getSport() != null ? m.getSport().getName() : null,
                                                 m.getMedal() != null ? m.getMedal().name() : null,

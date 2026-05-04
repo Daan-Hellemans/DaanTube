@@ -86,6 +86,27 @@ Go to:
 
 http://localhost:8080/
 
+# Spring Profiles
+
+The application uses Spring Profiles to separate configuration environments:
+
+-   **`dev` (Default)**: Used for development. Connects to `pro5_db` and automatically seeds the database with `data.sql`.
+-   **`test`**: Used for running tests. Connects to `pro5_test_db`, disables automatic seeding, and uses `create-drop` to ensure a clean state for each test run.
+
+To run the application with a specific profile from the command line:
+```bash
+./gradlew bootRun --args='--spring.profiles.active=dev'
+```
+
+# Running Tests
+
+Tests are automated and run against the `test` profile to ensure consistency and isolation from development data.
+
+To execute all tests from the command line, run:
+```bash
+./gradlew test
+```
+
 ------------------------------------------------------------------------
 
 # Week 2 HTTP Requests and Responses

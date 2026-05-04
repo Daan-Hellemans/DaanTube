@@ -23,6 +23,14 @@ public class Medalist {
 
     private double score;
 
+    public Medalist() {}
+
+    public Medalist(Athlete athlete, OlympicSport sport, Medal medal) {
+        this.athlete = athlete;
+        this.sport = sport;
+        this.medal = medal;
+    }
+
     public Integer getId() {
         return id;
     }

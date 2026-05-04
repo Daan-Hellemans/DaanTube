@@ -2,32 +2,33 @@ package be.kdg.programming5.service.springdata;
 
 import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
+import be.kdg.programming5.repository.MedalistRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.repository.AthleteRepositorySpringData;
 import be.kdg.programming5.service.AthleteService;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import jakarta.transaction.Transactional;
 
 @Service
 public class AthleteServiceSpringDataJpa implements AthleteService {
 
     private final AthleteRepositorySpringData athleteRepository;
+    private final MedalistRepository medalistRepository;
 
-    public AthleteServiceSpringDataJpa(AthleteRepositorySpringData athleteRepository) {
+    public AthleteServiceSpringDataJpa(AthleteRepositorySpringData athleteRepository,
+                                       MedalistRepository medalistRepository) {
         this.athleteRepository = athleteRepository;
+        this.medalistRepository = medalistRepository;
     }
 
     @Override
     @Transactional
     public List<OlympicSport> getSportsByAthlete(Athlete athlete) {
-        return athlete.getMedals().stream()
+        Athlete fullAthlete = athleteRepository.findByIdWithDetails(athlete.getId());
+        if (fullAthlete == null) return List.of();
+        return fullAthlete.getMedalists().stream()
                 .map(Medalist::getSport)
                 .distinct()
                 .toList();
@@ -59,8 +60,13 @@ public class AthleteServiceSpringDataJpa implements AthleteService {
     }
 
     @Override
+    @Transactional
     public void deleteById(int id) {
-        athleteRepository.deleteById(id);
+        Athlete athlete = athleteRepository.findByIdWithDetails(id);
+        if (athlete != null) {
+            medalistRepository.deleteAll(athlete.getMedalists());
+            athleteRepository.delete(athlete);
+        }
     }
 
 }

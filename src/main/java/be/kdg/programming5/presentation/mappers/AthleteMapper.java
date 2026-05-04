@@ -10,12 +10,12 @@ import org.mapstruct.*;
 public interface AthleteMapper {
 
     @Mapping(target = "countryName", source = "country.name")
-    @Mapping(target = "medals", source = "medals")
+    @Mapping(target = "medals", source = "medalists")
     AthleteDto toDto(Athlete athlete);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "country", ignore = true)
-    @Mapping(target = "medals", ignore = true)
+    @Mapping(target = "medalists", ignore = true)
     Athlete toEntity(AthleteDto dto);
 
     @Mapping(target = "sportName", source = "sport.name")
@@ -25,6 +25,6 @@ public interface AthleteMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "country", ignore = true)
-    @Mapping(target = "medals", ignore = true)
+    @Mapping(target = "medalists", ignore = true)
     void updateEntityFromDto(AthleteDto dto, @MappingTarget Athlete athlete);
 }

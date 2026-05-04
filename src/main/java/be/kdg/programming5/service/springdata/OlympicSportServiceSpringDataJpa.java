@@ -1,6 +1,5 @@
 package be.kdg.programming5.service.springdata;
 
-import be.kdg.programming5.presentation.controllers.api.dto.OlympicSportDto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import be.kdg.programming5.domain.Athlete;
@@ -8,6 +7,7 @@ import be.kdg.programming5.domain.Category;
 import be.kdg.programming5.domain.Medalist;
 import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.repository.AthleteRepositorySpringData;
+import be.kdg.programming5.repository.MedalistRepository;
 import be.kdg.programming5.repository.OlympicSportRepositorySpringData;
 import be.kdg.programming5.service.OlympicSportService;
 
@@ -19,11 +19,14 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
 
     private final OlympicSportRepositorySpringData olympicSportRepositorySpringData;
     private final AthleteRepositorySpringData athleteRepositorySpringData;
+    private final MedalistRepository medalistRepository;
 
     public OlympicSportServiceSpringDataJpa(OlympicSportRepositorySpringData olympicSportRepositorySpringData,
-                                            AthleteRepositorySpringData athleteRepositorySpringData) {
+                                            AthleteRepositorySpringData athleteRepositorySpringData,
+                                            MedalistRepository medalistRepository) {
         this.olympicSportRepositorySpringData = olympicSportRepositorySpringData;
         this.athleteRepositorySpringData = athleteRepositorySpringData;
+        this.medalistRepository = medalistRepository;
     }
 
     @Override
@@ -38,27 +41,23 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     }
 
     @Override
+    @Transactional
     public void save(OlympicSport sport) {
+        OlympicSport savedSport = olympicSportRepositorySpringData.save(sport);
         if (sport.getMedalists() != null) {
-            List<Medalist> managedMedalists = sport.getMedalists().stream()
-                    .map(medal -> {
-                        Athlete managedAthlete = athleteRepositorySpringData.findById(medal.getAthlete().getId())
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                        "Athlete not found: " + medal.getAthlete().getId()));
-                        medal.setAthlete(managedAthlete);
-                        medal.setSport(sport);
+            sport.getMedalists().forEach(medal -> {
+                Athlete managedAthlete = athleteRepositorySpringData.findById(medal.getAthlete().getId())
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Athlete not found: " + medal.getAthlete().getId()));
+                medal.setAthlete(managedAthlete);
+                medal.setSport(savedSport);
+                medalistRepository.save(medal);
 
-                        if (!managedAthlete.getMedals().contains(medal)) {
-                            managedAthlete.getMedals().add(medal);
-                        }
-                        return medal;
-                    })
-                    .collect(Collectors.toList());
-
-            sport.setMedalists(managedMedalists);
+                if (!managedAthlete.getMedalists().contains(medal)) {
+                    managedAthlete.getMedalists().add(medal);
+                }
+            });
         }
-
-        olympicSportRepositorySpringData.save(sport);
     }
 
     @Override
@@ -72,10 +71,15 @@ public class OlympicSportServiceSpringDataJpa implements OlympicSportService {
     @Override
     @Transactional
     public void deleteById(Integer id) {
-        OlympicSport sport = olympicSportRepositorySpringData.findById(id).orElse(null);
+        OlympicSport sport = olympicSportRepositorySpringData.findByIdWithMedalists(id).orElse(null);
         if (sport != null) {
             if (sport.getMedalists() != null) {
-                sport.getMedalists().forEach(m -> m.getAthlete().getMedals().remove(m));
+                sport.getMedalists().forEach(m -> {
+                    if (m.getAthlete() != null) {
+                        m.getAthlete().getMedalists().remove(m);
+                    }
+                });
+                medalistRepository.deleteAll(sport.getMedalists());
             }
             olympicSportRepositorySpringData.deleteById(id);
         }

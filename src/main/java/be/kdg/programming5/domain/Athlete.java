@@ -19,6 +19,7 @@ public class Athlete {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false)
     private String name;
     private boolean active;
     private LocalDate birthDate;
@@ -30,10 +31,10 @@ public class Athlete {
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Country country;
 
-    @OneToMany(mappedBy = "athlete", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Medalist> medals = new ArrayList<>();
+    @OneToMany(mappedBy = "athlete", fetch = FetchType.LAZY)
+    private List<Medalist> medalists = new ArrayList<>();
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
@@ -70,11 +71,11 @@ public class Athlete {
     public Country getCountry() { return country; }
     public void setCountry(Country country) { this.country = country; }
 
-    public List<Medalist> getMedals() { return medals; }
-    public void setMedals(List<Medalist> medals) { this.medals = medals; }
+    public List<Medalist> getMedalists() { return medalists; }
+    public void setMedalists(List<Medalist> medals) { this.medalists = medals; }
 
     public void addMedal(Medalist medal) {
-        medals.add(medal);
+        medalists.add(medal);
         medal.setAthlete(this);
     }
 
@@ -97,8 +98,8 @@ public class Athlete {
                 .append("\n  Height: ").append(height).append(" m")
                 .append("\n  Country: ").append(country != null ? country.getName() : "None")
                 .append("\n  Medals: ");
-        if (!medals.isEmpty()) {
-            for (Medalist m : medals) {
+        if (!medalists.isEmpty()) {
+            for (Medalist m : medalists) {
                 sb.append(m.getSport().getName())
                         .append(" (").append(m.getMedal()).append("), ");
             }

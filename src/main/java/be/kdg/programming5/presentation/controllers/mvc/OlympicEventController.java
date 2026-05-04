@@ -86,7 +86,7 @@ public class OlympicEventController {
                     medalist.setScore(form.getWinnerScores() != null ? form.getWinnerScores().get(i) : 0.0);
 
                     sport.addMedalist(medalist);
-                    athlete.getMedals().add(medalist);
+                    athlete.getMedalists().add(medalist);
                 }
             }
         }

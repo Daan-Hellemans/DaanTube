@@ -24,7 +24,7 @@ public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Inte
         SELECT DISTINCT a
         FROM Athlete a
         LEFT JOIN FETCH a.country
-        LEFT JOIN FETCH a.medals m
+        LEFT JOIN FETCH a.medalists m
         LEFT JOIN FETCH m.sport
         WHERE a.id = :id
     """)
@@ -42,7 +42,7 @@ public interface AthleteRepositorySpringData extends JpaRepository<Athlete, Inte
     SELECT DISTINCT a
     FROM Athlete a
     LEFT JOIN FETCH a.country
-    LEFT JOIN FETCH a.medals m
+    LEFT JOIN FETCH a.medalists m
     LEFT JOIN FETCH m.sport
 """)
     List<Athlete> findAllWithCountryAndMedals();
