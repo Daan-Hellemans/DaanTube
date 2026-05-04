@@ -112,4 +112,16 @@ public class Athlete {
         sb.append("\n}");
         return sb.toString();
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Athlete athlete)) return false;
+        return id != null && id.equals(athlete.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

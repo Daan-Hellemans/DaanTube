@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,12 +48,12 @@ class OlympicSportServiceTest {
     @Test
     void saveSportWithValidMedalistShouldSucceed() {
         Medalist medalist = new Medalist(athlete, null, Medal.SILVER);
-        sport.setMedalists(new ArrayList<>(List.of(medalist)));
+        sport.setMedalists(new HashSet<>(List.of(medalist)));
         olympicSportService.save(sport);
         assertNotNull(sport.getId());
         OlympicSport savedSport = olympicSportRepository.findById(sport.getId()).orElseThrow();
         assertEquals(1, savedSport.getMedalists().size());
-        assertEquals("Service Test Athlete", savedSport.getMedalists().get(0).getAthlete().getName());
+        assertEquals("Service Test Athlete", savedSport.getMedalists().iterator().next().getAthlete().getName());
         Athlete updatedAthlete = athleteRepository.findById(athlete.getId()).orElseThrow();
         assertTrue(updatedAthlete.getMedalists().stream().anyMatch(m -> m.getSport().getId().equals(sport.getId())));
     }
@@ -61,7 +63,7 @@ class OlympicSportServiceTest {
         Athlete nonExistentAthlete = new Athlete();
         nonExistentAthlete.setId(9999);
         Medalist medalist = new Medalist(nonExistentAthlete, null, Medal.BRONZE);
-        sport.setMedalists(new ArrayList<>(List.of(medalist)));
+        sport.setMedalists(new HashSet<>(List.of(medalist)));
         assertThrows(IllegalArgumentException.class, () -> {
             olympicSportService.save(sport);
         });

@@ -3,7 +3,9 @@ package be.kdg.programming5.domain;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "sport")
@@ -20,7 +22,7 @@ public class OlympicSport {
     private Category category;
 
     @OneToMany(mappedBy = "sport", fetch = FetchType.LAZY)
-    private List<Medalist> medalists = new ArrayList<>();
+    private Set<Medalist> medalists = new HashSet<>();
 
     public OlympicSport() {}
 
@@ -42,8 +44,12 @@ public class OlympicSport {
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
 
-    public List<Medalist> getMedalists() { return medalists; }
-    public void setMedalists(List<Medalist> medalists) { this.medalists = medalists; }
+    public Set<Medalist> getMedalists() {
+        return medalists;
+    }
+    public void setMedalists(Set<Medalist> medalists) {
+        this.medalists = medalists;
+    }
 
     public void addMedalist(Medalist medalist) {
         medalists.add(medalist);
@@ -70,5 +76,17 @@ public class OlympicSport {
         }
         sb.append("\n}");
         return sb.toString();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof OlympicSport sport)) return false;
+        return id != null && id.equals(sport.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

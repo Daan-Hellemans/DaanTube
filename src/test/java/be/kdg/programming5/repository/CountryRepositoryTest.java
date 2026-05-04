@@ -12,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,7 +71,7 @@ class CountryRepositoryTest {
         Athlete loadedAthlete = loadedCountry.getAthletes().get(0);
         assertTrue(unitUtil.isLoaded(loadedAthlete, "medalists"), "Medalists should be loaded");
         assertFalse(loadedAthlete.getMedalists().isEmpty());
-        assertEquals("Country Test Sport", loadedAthlete.getMedalists().get(0).getSport().getName());
+        assertEquals("Country Test Sport", loadedAthlete.getMedalists().iterator().next().getSport().getName());
     }
 
     @Test
