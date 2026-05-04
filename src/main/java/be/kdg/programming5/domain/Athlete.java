@@ -6,7 +6,9 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "athlete")
@@ -32,7 +34,7 @@ public class Athlete {
     private Country country;
 
     @OneToMany(mappedBy = "athlete", fetch = FetchType.LAZY)
-    private List<Medalist> medalists = new ArrayList<>();
+    private Set<Medalist> medalists = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = true)
@@ -71,8 +73,8 @@ public class Athlete {
     public Country getCountry() { return country; }
     public void setCountry(Country country) { this.country = country; }
 
-    public List<Medalist> getMedalists() { return medalists; }
-    public void setMedalists(List<Medalist> medals) { this.medalists = medals; }
+    public Set<Medalist> getMedalists() { return medalists; }
+    public void setMedalists(Set<Medalist> medals) { this.medalists = medals; }
 
     public void addMedal(Medalist medal) {
         medalists.add(medal);

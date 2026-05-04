@@ -7,6 +7,7 @@ import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.repository.AthleteRepositorySpringData;
 import be.kdg.programming5.repository.MedalistRepository;
 import be.kdg.programming5.repository.OlympicSportRepositorySpringData;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ class AthleteServiceTest {
     @Autowired
     private OlympicSportRepositorySpringData sportRepository;
 
+    @Autowired
+    private EntityManager entityManager;
+
     private Athlete athlete;
     private OlympicSport sport;
 
@@ -49,6 +53,9 @@ class AthleteServiceTest {
 
         Medalist medalist = new Medalist(athlete, sport, Medal.BRONZE);
         medalistRepository.save(medalist);
+
+        entityManager.flush();
+        entityManager.clear();
     }
 
     @Test
