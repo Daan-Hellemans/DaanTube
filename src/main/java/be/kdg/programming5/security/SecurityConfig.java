@@ -22,11 +22,12 @@ public class SecurityConfig {
         http.authorizeHttpRequests(
                         auths -> auths
                                 .requestMatchers("/","/home","/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/athletes", "/countries", "/sportevents", "/athletes/*", "/countries/*", "/sportevents/*").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/athletes", "/countries", "/olympicsports").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/athletes/{id}", "/countries/{id}", "/olympicsports/{id}").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-                                .requestMatchers(HttpMethod.DELETE, "/api/countries/**", "/api/olympicevents/**").permitAll()
-                                .requestMatchers("/countries/delete/**", "/sportevents/*/delete").permitAll()
-                                .requestMatchers("/athletes/add", "/sportevents/add", "/api/**").authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/api/countries/**", "/api/olympicsports/**").permitAll()
+                                .requestMatchers("/countries/delete/**", "/olympicsports/*/delete").permitAll()
+                                .requestMatchers("/athletes/add", "/olympicsports/add", "/api/**").authenticated()
                                 .anyRequest().authenticated()
                 )
                 .formLogin(formLogin -> formLogin

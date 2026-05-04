@@ -1,7 +1,8 @@
     plugins {
         java
-        id("org.springframework.boot") version "4.0.2"
+        id("org.springframework.boot") version "3.4.2"
         id("io.spring.dependency-management") version "1.1.7"
+        jacoco
     }
     
     group = "be.kdg.programming5"
@@ -22,7 +23,7 @@
         implementation("org.springframework.boot:spring-boot-starter-data-jpa")
         implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
         implementation("org.springframework.boot:spring-boot-starter-validation")
-        implementation("org.springframework.boot:spring-boot-starter-webmvc")
+        implementation("org.springframework.boot:spring-boot-starter-web")
         implementation("org.mapstruct:mapstruct:1.6.3")
         annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 
@@ -31,15 +32,21 @@
         runtimeOnly("org.postgresql:postgresql")
         runtimeOnly("org.webjars:bootstrap:5.3.8")
 
-        testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-        testImplementation("org.springframework.boot:spring-boot-starter-thymeleaf-test")
-        testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
-        testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+        testImplementation("org.springframework.boot:spring-boot-starter-test")
+        testImplementation("org.springframework.security:spring-security-test")
         implementation("org.springframework.boot:spring-boot-starter-security")
         runtimeOnly("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     }
     
     tasks.withType<Test> {
         useJUnitPlatform()
+        finalizedBy(tasks.jacocoTestReport)
+    }
+
+    tasks.jacocoTestReport {
+        dependsOn(tasks.test)
+        reports {
+            xml.required.set(true)
+            html.required.set(true)
+        }
     }

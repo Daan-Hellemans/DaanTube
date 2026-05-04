@@ -23,21 +23,42 @@ public class GlobalExceptionHandler {
         return "error-database";
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public String handleResponseStatusException(org.springframework.web.server.ResponseStatusException ex, Model model, jakarta.servlet.http.HttpServletResponse response) {
+        response.setStatus(ex.getStatusCode().value());
+        model.addAttribute("errorMessage", ex.getReason());
+        return "error-custom";
+    }
+
     @ExceptionHandler(Exception.class)
-    public String handleOtherExceptions(Exception ex, Model model) {
+    public String handleOtherExceptions(Exception ex, Model model) throws Exception {
+        if (ex instanceof org.springframework.security.access.AccessDeniedException ||
+            ex instanceof org.springframework.security.core.AuthenticationException) {
+            throw ex;
+        }
         logger.error("Unexpected error: ", ex);
         model.addAttribute("errorMessage", "An unexpected error occurred: " + ex.getMessage());
         return "error-general";
     }
     @ExceptionHandler(CountryNotFoundException.class)
-    public String handleCountryNotFound(CountryNotFoundException ex, Model model) {
+    public String handleCountryNotFound(CountryNotFoundException ex, Model model, jakarta.servlet.http.HttpServletResponse response) {
+        response.setStatus(HttpStatus.NOT_FOUND.value());
         logger.error("Country not found: ", ex);
         model.addAttribute("errorMessage", ex.getMessage());
         return "error-general";
     }
 
+    @ExceptionHandler(AthleteNotFoundException.class)
+    public String handleAthleteNotFound(AthleteNotFoundException ex, Model model, jakarta.servlet.http.HttpServletResponse response) {
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        logger.error("Athlete not found: ", ex);
+        model.addAttribute("errorMessage", ex.getMessage());
+        return "error-general";
+    }
+
     @ExceptionHandler(OlympicSportNotFoundException.class)
-    public String handleSportEventNotFound(OlympicSportNotFoundException ex, Model model) {
+    public String handleSportEventNotFound(OlympicSportNotFoundException ex, Model model, jakarta.servlet.http.HttpServletResponse response) {
+        response.setStatus(HttpStatus.NOT_FOUND.value());
         logger.error("Sport event not found: ", ex);
         model.addAttribute("errorMessage", ex.getMessage());
         return "error-general";

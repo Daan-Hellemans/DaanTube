@@ -107,6 +107,14 @@ To execute all tests from the command line, run:
 ./gradlew test
 ```
 
+## Test Coverage
+This project uses **JaCoCo** for test coverage reporting. To generate a coverage report, run:
+```bash
+./gradlew jacocoTestReport
+```
+The report will be generated in HTML format and can be found at:
+`build/reports/jacoco/test/html/index.html`
+
 ------------------------------------------------------------------------
 
 # Week 2 HTTP Requests and Responses

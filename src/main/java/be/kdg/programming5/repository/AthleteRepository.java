@@ -25,6 +25,7 @@ public interface AthleteRepository extends JpaRepository<Athlete, Integer> {
         SELECT DISTINCT a
         FROM Athlete a
         LEFT JOIN FETCH a.country
+        LEFT JOIN FETCH a.user
         LEFT JOIN FETCH a.medalists m
         LEFT JOIN FETCH m.sport
         WHERE a.id = :id
