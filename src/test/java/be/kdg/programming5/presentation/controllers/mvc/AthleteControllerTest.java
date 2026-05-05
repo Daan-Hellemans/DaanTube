@@ -118,7 +118,6 @@ public class AthleteControllerTest {
         mockMvc.perform(post("/athletes/" + boltId + "/delete").with(csrf()))
                 .andExpect(status().isForbidden());
         
-        // Verify it still exists
         mockMvc.perform(get("/athletes/" + boltId))
                 .andExpect(status().isOk());
     }

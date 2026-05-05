@@ -1,0 +1,47 @@
+stages:
+  - build
+  - test
+
+variables:
+  GRADLE_USER_HOME: $CI_PROJECT_DIR/.gradle
+  POSTGRES_DB: pro5_test_db
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: Student_1234
+  POSTGRES_HOST_AUTH_METHOD: trust
+  SPRING_PROFILES_ACTIVE: test
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pro5_test_db
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: Student_1234
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+build:
+  stage: build
+  image: eclipse-temurin:21-jdk
+  script:
+    - ./gradlew assemble
+  artifacts:
+    paths:
+      - build/libs/*.jar
+    expire_in: 1 week
+
+test:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  services:
+    - name: postgres:latest
+      alias: postgres
+  script:
+    - ./gradlew test jacocoTestReport
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/TEST-*.xml
+    paths:
+      - build/reports/tests/test
+      - build/reports/jacoco/test/html
+    expire_in: 1 week

@@ -110,10 +110,27 @@ To execute all tests from the command line, run:
 ## Test Coverage
 This project uses **JaCoCo** for test coverage reporting. To generate a coverage report, run:
 ```bash
-./gradlew jacocoTestReport
+./gradlew test jacocoTestReport
 ```
 The report will be generated in HTML format and can be found at:
 `build/reports/jacoco/test/html/index.html`
+
+## Unit Testing & Mocking
+The following classes contain unit tests with mocking:
+- **`AthletesControllerUnitTest`**: Uses `@WebMvcTest` and `@MockitoBean` to test API endpoints in isolation.
+- **`AthleteServiceUnitTest`**: Uses plain Mockito (`@ExtendWith(MockitoExtension.class)`) to test business logic.
+- **`OlympicSportServiceUnitTest`**: Tests complex sport-saving logic with repository mocks.
+
+**Mockito `verify` usage**:
+- `AthleteServiceUnitTest.deleteByIdShouldCallDeleteWhenAthleteExists()`: Verifies that both `medalistRepository.deleteAll()` and `athleteRepository.delete()` are called.
+- `OlympicSportServiceUnitTest.saveShouldSucceedWhenAthleteExists()`: Verifies interaction with `medalistRepository`.
+
+## Continuous Integration (CI)
+A GitLab CI pipeline is configured in `.gitlab-ci.yml` with the following stages:
+1.  **Build**: Compiles the application and generates artifacts.
+2.  **Test**: Runs all unit and integration tests using a dedicated **PostgreSQL service**.
+
+**Pipeline Link**: [View Recent Pipelines & Test Reports](https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/daan.hellemans/spring-backend/-/pipelines)
 
 ------------------------------------------------------------------------
 
