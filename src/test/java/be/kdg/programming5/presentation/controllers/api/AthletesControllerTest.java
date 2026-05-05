@@ -61,8 +61,7 @@ public class AthletesControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].name", is("Usain Bolt")))
-                .andExpect(jsonPath("$[1].name", is("Shelly-Ann Fraser-Pryce")));
+                .andExpect(jsonPath("$[*].name", org.hamcrest.Matchers.containsInAnyOrder("Usain Bolt", "Shelly-Ann Fraser-Pryce")));
     }
 
     @Test

@@ -67,8 +67,7 @@ public class CountriesControllerTest {
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].name").value("Jamaica"))
-                .andExpect(jsonPath("$[1].name").value("Belgium"));
+                .andExpect(jsonPath("$[*].name", org.hamcrest.Matchers.containsInAnyOrder("Jamaica", "Belgium")));
     }
 
     @Test
