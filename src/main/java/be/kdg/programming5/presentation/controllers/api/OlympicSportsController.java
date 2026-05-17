@@ -4,6 +4,7 @@ import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.presentation.controllers.api.dto.MedalistDto;
 import be.kdg.programming5.presentation.controllers.api.dto.OlympicSportDto;
 import be.kdg.programming5.service.OlympicSportService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +27,26 @@ public class OlympicSportsController {
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<OlympicSportDto>> searchOlympicSports(@RequestParam String name) {
+        List<OlympicSportDto> dtos = sportService.searchSportsByName(name).stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    @PostMapping
+    public ResponseEntity<OlympicSportDto> createOlympicSport(@RequestBody OlympicSportDto sportDto) {
+        OlympicSport sport = new OlympicSport();
+        sport.setName(sportDto.name());
+        sport.setEventDate(sportDto.eventDate());
+        sport.setCategory(sportDto.category());
+
+        sportService.save(sport);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToDto(sport));
     }
 
     @GetMapping("/{id}")

@@ -493,6 +493,11 @@ The following users are pre-loaded into the system for testing:
 
 ------------------------------------------------------------------------
 
+
+## Pipeline
+- **Working Pipeline**: https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/daan.hellemans/spring-backend/-/pipelines/2500371575/test_report
+
+
 # Author
 
 Daan Hellemans\

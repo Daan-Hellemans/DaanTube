@@ -25,4 +25,13 @@ public interface OlympicSportRepository extends JpaRepository<OlympicSport, Inte
 """)
     List<OlympicSport> findAllWithMedalists();
 
+        @Query("""
+        SELECT DISTINCT s
+        FROM OlympicSport s
+        LEFT JOIN FETCH s.medalists m
+        LEFT JOIN FETCH m.athlete
+        WHERE LOWER(s.name) LIKE LOWER(CONCAT('%', :name, '%'))
+    """)
+    List<OlympicSport> findByNameContainingIgnoreCaseWithMedalists(String name);
+
 }

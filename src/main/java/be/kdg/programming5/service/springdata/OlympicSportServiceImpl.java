@@ -89,4 +89,9 @@ public class OlympicSportServiceImpl implements OlympicSportService {
     public Optional<OlympicSport> getOlympicSportByIdWithMedalists(Integer id) {
         return olympicSportRepository.findByIdWithMedalists(id);
     }
+
+    @Override
+    public List<OlympicSport> searchSportsByName(String name) {
+        return olympicSportRepository.findByNameContainingIgnoreCaseWithMedalists(name);
+    }
 }
