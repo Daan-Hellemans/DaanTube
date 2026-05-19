@@ -88,6 +88,26 @@ public class OlympicSportControllerTest {
     }
 
     @Test
+    void showSearchPageShouldRenderDedicatedView() throws Exception {
+        mockMvc.perform(get("/olympicsports/search"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("search-sports"))
+                .andExpect(model().attributeDoesNotExist("searchTerm"))
+                .andExpect(content().string(containsString("Ready to search?")));
+    }
+
+    @Test
+    void showSearchPageWithQueryShouldReturnMatchingSports() throws Exception {
+        mockMvc.perform(get("/olympicsports/search").param("search", "Sprint"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("search-sports"))
+                .andExpect(model().attributeExists("sports"))
+                .andExpect(model().attribute("searchTerm", "Sprint"))
+                .andExpect(content().string(containsString("100m Sprint")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Swimming 200m"))));
+    }
+
+    @Test
     void showSportDetailsShouldRenderViewWithDetails() throws Exception {
         mockMvc.perform(get("/olympicsports/" + sportId))
                 .andExpect(status().isOk())

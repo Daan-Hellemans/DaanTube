@@ -14,11 +14,7 @@
     <div th:replace="~{fragments :: buttons}"></div>
 
     <form class="row g-3 my-3 align-items-end" method="get" th:action="@{/olympicsports}">
-        <div class="col-md-4">
-            <label for="searchInput" class="form-label">Search by name:</label>
-            <input type="text" id="searchInput" name="search" class="form-control" placeholder="Search event..." th:value="${searchTerm}">
-        </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <label for="categoryFilter" class="form-label" th:text="#{filter.category}">Filter by category:</label>
             <select id="categoryFilter" name="category" class="form-select">
                 <option value="" th:selected="${categoryFilter == null || categoryFilter == ''}">All</option>
@@ -29,10 +25,10 @@
                 </option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <button type="submit" class="btn btn-primary w-100" th:text="#{button.filter}">Filter</button>
         </div>
-        <div class="col-md-2" th:if="${(searchTerm != null && !searchTerm.isEmpty()) || (categoryFilter != null && !categoryFilter.isEmpty())}">
+        <div class="col-md-3" th:if="${categoryFilter != null && !categoryFilter.isEmpty()}">
             <a th:href="@{/olympicsports}" class="btn btn-outline-secondary w-100">Clear</a>
         </div>
     </form>
