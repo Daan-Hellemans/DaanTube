@@ -300,7 +300,7 @@ HTTP/1.1 404 Not Found
 
 ### Fetch all sports - OK
 ```
-GET http://localhost:8080/api/olympicevents
+GET http://localhost:8080/api/olympicsports
 Accept: application/json
 ```
 ```
@@ -323,7 +323,7 @@ Accept: application/json
 
 ### Fetch one sport - OK
 ```
-GET http://localhost:8080/api/olympicevents/1
+GET http://localhost:8080/api/olympicsports/1
 Accept: application/json
 ```
 ```
@@ -344,7 +344,7 @@ Accept: application/json
 
 ### Fetch one sport - Not Found
 ```
-GET http://localhost:8080/api/olympicevents/9999
+GET http://localhost:8080/api/olympicsports/9999
 Accept: application/json
 ```
 ```
@@ -353,7 +353,7 @@ HTTP/1.1 404 Not Found
 
 ### Delete sport - No Content
 ```
-DELETE http://localhost:8080/api/olympicevents/1
+DELETE http://localhost:8080/api/olympicsports/1
 ```
 ```
 HTTP/1.1 204 No Content
@@ -361,7 +361,7 @@ HTTP/1.1 204 No Content
 
 ### Delete sport - Not Found
 ```
-DELETE http://localhost:8080/api/olympicevents/9999
+DELETE http://localhost:8080/api/olympicsports/9999
 ```
 ```
 HTTP/1.1 404 Not Found
@@ -419,7 +419,7 @@ Accept: application/json
   "name": "Updated Athlete Name",
   "active": false,
   "height": 1.90,
-  "countryName": "Norway" // Note: can be full domain reference updates.
+  "countryName": "Norway"
 }
 ```
 
@@ -497,6 +497,83 @@ The following users are pre-loaded into the system for testing:
 ## Pipeline
 - **Working Pipeline**: https://gitlab.com/kdg-ti/programming-5/projects-25-26/acs202/daan.hellemans/spring-backend/-/pipelines/2500371575/test_report
 
+------------------------------------------------------------------------
+
+# Week 4: Embedded Frontend Integration
+
+We have successfully set up a premium, fully-bundled embedded frontend project inside `src/main/frontend/` using NPM, Webpack, SASS, ESLint, dprint, and customized Bootstrap.
+
+## Webpack & Gradle Automation
+The frontend and backend builds are completely unified. Running standard Gradle tasks automatically takes care of installing npm dependencies and running the Webpack compiler:
+- **`./gradlew npmInstall`**: Installs npm dependencies inside `src/main/frontend/` (using up-to-date tracking).
+- **`./gradlew webpackBuild`**: Runs Webpack to compile SASS, bundle assets, and output them to `src/main/resources/static/dist/`.
+- **`./gradlew clean`**: Custom clean task deletes the generated `/dist` directory.
+- Hooked directly into standard **`processResources`**, ensuring that any `./gradlew bootRun` or `./gradlew build` automatically bundles the assets.
+
+## ECMAScript Modules (ESM) Architecture
+Legacy monolithic scripts were refactored into modern, reusable ECMAScript Modules:
+- **`csrf.js`**: Centralized security utility to dynamically fetch Spring Security CSRF metadata.
+- **`athletes.js`**: Core module managing AJAX gallery rendering, client-side validation, flatpickr picker, and deletion handler.
+- **`countries.js`**: Module for AJAX country additions with dynamic card prepend, deletion, and validation.
+- **`sports.js`**: Deletion orchestration module for Olympic Sports.
+- **`main.js`**: Global entry point importing Bootstrap JS bundle and our custom stylesheets.
+
+## SASS Customization of Bootstrap
+Instead of importing pre-compiled CDNs, we imported Bootstrap SASS source and customized it with variables:
+- Overrode `$primary` with a premium modern indigo (`#4f46e5`).
+- Overrode `$success` with a teal hue (`#0d9488`).
+- Overrode `$body-bg` with slate grey (`#f8fafc`).
+- Enabled micro-animations: Hover transitions on `.card` elements for premium aesthetics.
+
+## Formatting & Code Quality
+- **ESLint**: Standardized JS rules (using new Flat Config `eslint.config.js`).
+- **dprint**: High-performance code formatter (`dprint.json`) enforcing clean single quotes, ASI semicolons, and 4-spaced formatting.
+
+## Bootstrap Icons Usage
+Installed the official `bootstrap-icons` npm package and imported it in SASS. 
+- All web icons (trophy, people, person-plus, plus-circle, etc.) are compiled locally. No external web font requests are made.
+
+## Custom Client-Side Validation
+Integrated the **`Joi`** npm validation package on the athlete modal submission form:
+- Enforces Name length boundaries (2 to 50 chars).
+- Enforces Height boundaries (0.50m to 3.00m).
+- Enforces birthDate is in the past.
+- Upon validation failure, fields are immediately decorated with Bootstrap's native `.is-invalid` validation styling and descriptive feedback.
+
+## Extra JS Dependencies
+1. **`flatpickr`**: Incorporated as a clean, lightweight datepicker on the Birth Date form control to replace browser-default dates with a premium picker interface.
+2. **`canvas-confetti`**: Triggers high-performance GPU-accelerated confetti celebrations on successful dynamic addition of athletes and countries.
+
+------------------------------------------------------------------------
+
+
+### 1. Bootstrap Icons
+*   **Icons Added**: `bi-trophy` (Trophy icon), `bi-people` (People icon), `bi-person-plus` (Person add icon), and `bi-plus-circle` (Plus circle icon).
+*   **Where to find them**:
+    *   **URL**: Navigate to the Athletes page at http://localhost:8080/athletes or Countries page at http://localhost:8080/countries.
+    *   **Source File**: [fragments.html](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/resources/templates/fragments.html) (lines 15-41, in the buttons container and navbar fragments).
+
+### 2. Custom Client-Side Form Validation
+*   **Form**: The **Add Athlete** modal form.
+*   **Where to find it**:
+    *   **URL**: Navigate to http://localhost:8080/athletes and click the green **"Add Athlete"** button (requires standard user/admin authentication).
+    *   **Source Files**:
+        *   HTML structure: [athletes.html](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/resources/templates/athletes.html) (modal element `addAthleteModal`).
+        *   Validation logic: [athletes.js](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/frontend/src/js/athletes.js) (lines 74-177, implements the **Joi** validation schema and Bootstrap `.is-invalid` rendering).
+
+### 3. Extra JavaScript Dependencies
+*   **Dependency 1: `flatpickr`**
+    *   **Where to find it**:
+        *   **URL**: Navigate to http://localhost:8080/athletes, click **"Add Athlete"**.
+        *   **Source File**: [athletes.js](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/frontend/src/js/athletes.js) (lines 7-13).
+    *   **User Action**: Click inside the **Birth Date** input box. An elegant interactive datepicker calendar will drop down, allowing you to select dates visually.
+*   **Dependency 2: `canvas-confetti`**
+    *   **Where to find it**:
+        *   **URL**: Navigate to http://localhost:8080/athletes or http://localhost:8080/countries, open the respective creation forms, and submit.
+        *   **Source Files**:
+            *   [athletes.js](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/frontend/src/js/athletes.js) (lines 164-169 for athlete creation, lines 226-231 for athlete editing).
+            *   [countries.js](file:///c:/Users/helle/IdeaProjects/Programming5/src/main/frontend/src/js/countries.js) (lines 53-58 for country creation).
+    *   **User Action**: Successfully submit the **Add Athlete** modal form or the **Add Country** form. Upon success, a stunning, hardware-accelerated confetti burst will spray onto the screen.
 
 # Author
 

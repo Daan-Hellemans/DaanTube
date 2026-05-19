@@ -50,3 +50,38 @@
             html.required.set(true)
         }
     }
+
+    tasks.register<Exec>("npmInstall") {
+        workingDir = file("src/main/frontend")
+        inputs.file("src/main/frontend/package.json")
+        outputs.dir("src/main/frontend/node_modules")
+
+        if (System.getProperty("os.name").lowercase().contains("windows")) {
+            commandLine("cmd", "/c", "npm", "install")
+        } else {
+            commandLine("npm", "install")
+        }
+    }
+
+    tasks.register<Exec>("webpackBuild") {
+        dependsOn("npmInstall")
+        workingDir = file("src/main/frontend")
+        inputs.dir("src/main/frontend/src")
+        inputs.file("src/main/frontend/webpack.config.js")
+        outputs.dir("src/main/resources/static/dist")
+
+        if (System.getProperty("os.name").lowercase().contains("windows")) {
+            commandLine("cmd", "/c", "npm", "run", "build")
+        } else {
+            commandLine("npm", "run", "build")
+        }
+    }
+
+    tasks.named("processResources") {
+        dependsOn("webpackBuild")
+    }
+
+    tasks.clean {
+        delete("src/main/resources/static/dist")
+    }
+

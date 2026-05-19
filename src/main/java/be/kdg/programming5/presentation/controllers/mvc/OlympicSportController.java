@@ -72,10 +72,12 @@ public class OlympicSportController {
         sport.setEventDate(form.getEventDate());
         sport.setCategory(Category.valueOf(form.getCategory().toUpperCase()));
 
-        if (form.getWinnerIds() != null && form.getWinnerMedals() != null) {
+        if (form.getWinnerIds() != null) {
             for (int i = 0; i < form.getWinnerIds().size(); i++) {
                 Integer athleteId = form.getWinnerIds().get(i);
-                Medal medal = form.getWinnerMedals().get(i);
+                Medal medal = (form.getWinnerMedals() != null && form.getWinnerMedals().size() > i)
+                        ? form.getWinnerMedals().get(i)
+                        : Medal.GOLD;
 
                 int index = i;
                 athleteService.getAthleteById(athleteId).ifPresent(athlete -> {
@@ -83,7 +85,9 @@ public class OlympicSportController {
                     medalist.setAthlete(athlete);
                     medalist.setSport(sport);
                     medalist.setMedal(medal);
-                    medalist.setScore(form.getWinnerScores() != null ? form.getWinnerScores().get(index) : 0.0);
+                    medalist.setScore((form.getWinnerScores() != null && form.getWinnerScores().size() > index)
+                            ? form.getWinnerScores().get(index)
+                            : 100.0);
 
                     sport.addMedalist(medalist);
                     athlete.getMedalists().add(medalist);

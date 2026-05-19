@@ -1,0 +1,31 @@
+{
+    "name": "programming5-frontend",
+    "version": "0.1.0",
+    "description": "Embedded frontend project for Programming 5",
+    "type": "module",
+    "scripts": {
+        "build": "webpack",
+        "start": "webpack serve"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.18.0",
+        "css-loader": "^7.1.4",
+        "dprint": "^0.47.2",
+        "eslint": "^9.18.0",
+        "globals": "^15.14.0",
+        "html-webpack-plugin": "^5.6.7",
+        "mini-css-extract-plugin": "^2.10.2",
+        "sass": "^1.83.4",
+        "sass-loader": "^16.0.4",
+        "webpack": "^5.106.2",
+        "webpack-cli": "^7.0.2",
+        "webpack-dev-server": "^5.2.3"
+    },
+    "dependencies": {
+        "bootstrap": "^5.3.3",
+        "bootstrap-icons": "^1.11.3",
+        "canvas-confetti": "^1.9.3",
+        "flatpickr": "^4.6.13",
+        "joi": "^17.13.3"
+    }
+}

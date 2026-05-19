@@ -45,26 +45,26 @@ DELETE http://localhost:8080/api/countries/9999
 
 ### Get all Olympic sports
 
-GET http://localhost:8080/api/olympicevents
+GET http://localhost:8080/api/olympicsports
 Accept: application/json
 
 ### Get single Olympic sport by ID (existing)
 
-GET http://localhost:8080/api/olympicevents/1
+GET http://localhost:8080/api/olympicsports/1
 Accept: application/json
 
 ### Get single Olympic sport by ID (not found)
 
-GET http://localhost:8080/api/olympicevents/9999
+GET http://localhost:8080/api/olympicsports/9999
 Accept: application/json
 
 ### Delete Olympic sport by ID (existing)
 
-DELETE http://localhost:8080/api/olympicevents/1
+DELETE http://localhost:8080/api/olympicsports/1
 
 ### Delete Olympic sport by ID (not found)
 
-DELETE http://localhost:8080/api/olympicevents/9999
+DELETE http://localhost:8080/api/olympicsports/9999
 
 ### Add new athlete (201 Created)
 

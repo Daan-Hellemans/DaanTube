@@ -25,7 +25,7 @@ public class SecurityConfig {
             throws Exception {
         http.authorizeHttpRequests(
                         auths -> auths
-                                .requestMatchers("/","/home","/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico").permitAll()
+                                .requestMatchers("/","/home","/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/dist/**").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/athletes", "/countries", "/olympicsports").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/athletes/{id}", "/countries/{id}", "/olympicsports/{id}").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/**").permitAll()

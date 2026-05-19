@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Frontend Subproject
+src/main/frontend/node_modules/
+src/main/resources/static/dist/
+

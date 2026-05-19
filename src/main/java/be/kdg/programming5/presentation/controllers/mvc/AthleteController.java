@@ -73,6 +73,9 @@ public class AthleteController {
 
         model.addAttribute("athletes", athletes);
         model.addAttribute("activeFilter", active);
+        model.addAttribute("countries", countryService.getCountries().stream()
+                .sorted(java.util.Comparator.comparing(Country::getName))
+                .toList());
 
         return "athletes";
     }
@@ -80,7 +83,9 @@ public class AthleteController {
     @GetMapping("/add")
     public String showAddAthleteForm(Model model) {
         model.addAttribute("athleteForm", new AthleteFormViewModel());
-        model.addAttribute("countries", countryService.getCountries());
+        model.addAttribute("countries", countryService.getCountries().stream()
+                .sorted(java.util.Comparator.comparing(Country::getName))
+                .toList());
         return "addathlete";
     }
 
@@ -92,7 +97,9 @@ public class AthleteController {
             Principal principal) throws Exception {
 
         if (result.hasErrors()) {
-            model.addAttribute("countries", countryService.getCountries());
+            model.addAttribute("countries", countryService.getCountries().stream()
+                    .sorted(java.util.Comparator.comparing(Country::getName))
+                    .toList());
             return "addathlete";
         }
 

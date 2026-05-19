@@ -1,0 +1,44 @@
+$primary-font: Arial, sans-serif;
+$body-background: #f9f9f9;
+$text-dark: #333;
+$btn-border-color: #333;
+$stripe-color: #fcf8e3;
+
+@mixin transition-ease($prop, $duration: 0.3s) {
+    transition: $prop $duration ease-in-out;
+}
+
+body {
+    font-family: $primary-font;
+    background-color: $body-background;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    color: $text-dark;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 5px;
+    border: 1px solid $btn-border-color;
+    background-color: #fff;
+    @include transition-ease(background-color);
+
+    &:hover {
+        background-color: #e0e0e0;
+    }
+}
+
+table {
+    tbody {
+        tr:nth-child(odd) {
+            background-color: $stripe-color;
+        }
+    }
+}

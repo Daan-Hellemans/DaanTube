@@ -62,11 +62,15 @@ public class CountriesController {
             Path uploadPath = Paths.get(System.getProperty("user.dir"), "src", "main", "resources", "static", "images");
             Files.createDirectories(uploadPath);
 
-            String filename = Paths.get(imageFile.getOriginalFilename()).getFileName().toString();
-            Path filePath = uploadPath.resolve(filename);
-            Files.copy(imageFile.getInputStream(), filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-
-            country.setImage("/images/" + filename);
+            String originalFilename = imageFile.getOriginalFilename();
+            if (originalFilename != null && !originalFilename.isBlank()) {
+                String filename = Paths.get(originalFilename).getFileName().toString();
+                Path filePath = uploadPath.resolve(filename);
+                Files.copy(imageFile.getInputStream(), filePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                country.setImage("/images/" + filename);
+            } else {
+                country.setImage("/images/Unknown_country.png");
+            }
         } else {
             country.setImage("/images/Unknown_country.png");
         }
