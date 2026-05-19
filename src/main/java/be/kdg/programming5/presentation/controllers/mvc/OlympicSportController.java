@@ -31,8 +31,16 @@ public class OlympicSportController {
     }
 
     @GetMapping
-    public String showSports(@RequestParam(required = false) String category, Model model) {
-        List<OlympicSport> sports = olympicSportService.getSports();
+    public String showSports(@RequestParam(required = false) String category,
+                             @RequestParam(required = false) String search,
+                             Model model) {
+        List<OlympicSport> sports;
+
+        if (search != null && !search.isBlank()) {
+            sports = olympicSportService.searchSportsByName(search);
+        } else {
+            sports = olympicSportService.getSports();
+        }
 
         if (category != null && !category.isBlank()) {
             String categoryUpper = category.toUpperCase();
@@ -44,6 +52,9 @@ public class OlympicSportController {
 
         model.addAttribute("sports", sports);
         model.addAttribute("selectedCategory", category);
+        model.addAttribute("categoryFilter", category); // Aligning with template variable name categoryFilter
+        model.addAttribute("categories", Category.values());
+        model.addAttribute("searchTerm", search);
 
         return "olympicsports";
     }

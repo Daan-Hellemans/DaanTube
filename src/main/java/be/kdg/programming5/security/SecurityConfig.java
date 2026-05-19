@@ -36,6 +36,7 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.OPTIONS)
                                 .permitAll()
                                 .requestMatchers("/countries/delete/**", "/olympicsports/*/delete").permitAll()
+                                .requestMatchers("/admin/**").hasRole("ADMIN")
                                 .requestMatchers("/athletes/add", "/olympicsports/add", "/api/**").authenticated()
                                 .anyRequest().authenticated()
                 )

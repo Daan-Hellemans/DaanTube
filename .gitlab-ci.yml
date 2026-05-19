@@ -19,6 +19,9 @@ cache:
     - .gradle/wrapper
     - .gradle/caches
 
+before_script:
+  - apt-get update -y && apt-get install -y nodejs npm
+
 build:
   stage: build
   image: eclipse-temurin:21-jdk

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bulk CSV Upload - Olympic Sports')}"></head>
+<body class="bg-light">
+
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white text-center">
+                    <h3 class="mb-0"><i class="bi bi-file-earmark-arrow-up"></i> Bulk Import Olympic Events</h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Notification Banners -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <p class="text-muted text-center mb-4">
+                        Upload a CSV file containing Olympic sport events. The upload is processed <strong>asynchronously</strong>, meaning the database is updated in the background without making your browser wait.
+                    </p>
+
+                    <!-- Upload Form -->
+                    <form th:action="@{/admin/upload-csv}" method="post" enctype="multipart/form-data" class="mb-4">
+                        <div class="mb-3">
+                            <label for="csvFile" class="form-label fw-bold">Select CSV File</label>
+                            <input class="form-control" type="file" id="csvFile" name="file" accept=".csv" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-dark btn-lg" type="submit">
+                                <i class="bi bi-upload"></i> Start Async Import
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr>
+
+                    <!-- Format Guidelines -->
+                    <div class="mt-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary"></i> CSV File Guidelines</h5>
+                        <p class="small text-muted mb-2">
+                            Your CSV file must contain one Olympic event per line, with the following column structure (comma-separated):
+                        </p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-sm small">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Column #</th>
+                                        <th>Field Name</th>
+                                        <th>Expected Format</th>
+                                        <th>Example</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><strong>Name</strong></td>
+                                        <td>Text / String</td>
+                                        <td><code>Men's 100m Sprint</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td><strong>Event Date</strong></td>
+                                        <td>Date (YYYY-MM-DD)</td>
+                                        <td><code>2024-08-01</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td><strong>Category</strong></td>
+                                        <td>Valid enum value (uppercase)</td>
+                                        <td><code>TRACK</code>, <code>AQUATIC</code>, <code>BALL_SPORTS</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td><strong>Medalists (Optional)</strong></td>
+                                        <td>Format: <code>athleteId:MEDAL:score</code> (separated by <code>;</code> for multiple entries)</td>
+                                        <td><code>1:GOLD:9.58;7:SILVER:10.12</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-light p-3 rounded small border mb-3">
+                            <div class="fw-bold text-dark mb-1">Supported Categories:</div>
+                            <span class="badge bg-secondary me-1">AQUATIC</span>
+                            <span class="badge bg-secondary me-1">TRACK</span>
+                            <span class="badge bg-secondary me-1">GYMNASTICS</span>
+                            <span class="badge bg-secondary me-1">MARTIAL_ARTS</span>
+                            <span class="badge bg-secondary me-1">BALL_SPORTS</span>
+                            <span class="badge bg-secondary me-1">PRECISION</span>
+                            <span class="badge bg-secondary me-1">CYCLING</span>
+                            <span class="badge bg-secondary me-1">ICE_SPORTS</span>
+                            <span class="badge bg-secondary me-1">SNOW_SPORTS</span>
+                            <span class="badge bg-secondary me-1">EQUESTIAN</span>
+                            <span class="badge bg-secondary me-1">WATERCRAFT</span>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="/sample_sports.csv" download class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-download"></i> Download Sample CSV File
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a th:href="@{/olympicsports}" class="btn btn-link text-decoration-none">
+                    <i class="bi bi-arrow-left"></i> Back to All Sport Events
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+
+</body>
+</html>

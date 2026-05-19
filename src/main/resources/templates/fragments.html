@@ -38,6 +38,11 @@
             th:onclick="|window.location='@{/athletes/add}'|">
         <i class="bi bi-person-plus"></i> <span th:text="#{button.add_athlete}">Add Athlete</span>
     </button>
+    <button class="btn btn-dark" type="button"
+            sec:authorize="hasRole('ADMIN')"
+            th:onclick="|window.location='@{/admin/upload-csv}'|">
+        <i class="bi bi-file-earmark-arrow-up"></i> <span>Bulk CSV Upload</span>
+    </button>
 </div>
 
 <div th:fragment="navbar">

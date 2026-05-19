@@ -17,4 +17,5 @@ public interface OlympicSportService {
     void deleteById(Integer id);
     Optional<OlympicSport> getOlympicSportByIdWithMedalists(Integer id);
     List<OlympicSport> searchSportsByName(String name);
+    void importSportsAsync(byte[] bytes);
 }
