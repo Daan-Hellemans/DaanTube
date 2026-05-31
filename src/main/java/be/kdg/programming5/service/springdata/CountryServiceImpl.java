@@ -21,27 +21,13 @@ public class CountryServiceImpl implements CountryService {
     @Transactional
     @Override
     public List<Country> getCountries() {
-        List<Country> countries = countryRepository.findAllWithAthletes();
-        countries.forEach(country -> country.getAthletes().forEach(athlete -> {
-            athlete.getMedalists().forEach(medal -> {
-                medal.getSport().getName();
-            });
-        }));
-        return countries;
+        return countryRepository.findAllWithAthletesAndMedals();
     }
 
     @Transactional
     @Override
     public Optional<Country> getCountryById(int id) {
-        Optional<Country> countryOpt = countryRepository.findByIdWithAthletes(id);
-        countryOpt.ifPresent(country -> 
-            country.getAthletes().forEach(athlete ->
-                athlete.getMedalists().forEach(medal ->
-                    medal.getSport().getName()
-                )
-            )
-        );
-        return countryOpt;
+        return countryRepository.findByIdWithAthletesAndMedals(id);
     }
 
     @Override

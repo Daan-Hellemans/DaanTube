@@ -21,6 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,17 +44,18 @@ public class AthletesControllerUnitTest {
     private UserService userService;
 
     @Test
-    @WithMockUser(username = "owner", roles = "USER")
     void updateAthleteShouldReturnOkWhenUserIsOwner() throws Exception {
         Athlete athlete = new Athlete();
         User owner = new User();
         owner.setUsername("owner");
+        owner.setRole(be.kdg.programming5.domain.UserRole.USER);
         athlete.setUser(owner);
 
         when(athleteService.getAthleteById(1)).thenReturn(Optional.of(athlete));
         when(athleteMapper.toDto(any())).thenReturn(new AthleteDto(1, "Updated", true, null, null, 1.80, null, null));
         mockMvc.perform(patch("/api/athletes/1")
                 .with(csrf())
+                .with(user(owner))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Updated\"}"))
                 .andExpect(status().isOk());
@@ -62,16 +64,20 @@ public class AthletesControllerUnitTest {
     }
 
     @Test
-    @WithMockUser(username = "not_owner", roles = "USER")
     void updateAthleteShouldReturnForbiddenWhenUserIsNotOwner() throws Exception {
         Athlete athlete = new Athlete();
         User owner = new User();
         owner.setUsername("owner");
         athlete.setUser(owner);
 
+        User notOwner = new User();
+        notOwner.setUsername("not_owner");
+        notOwner.setRole(be.kdg.programming5.domain.UserRole.USER);
+
         when(athleteService.getAthleteById(1)).thenReturn(Optional.of(athlete));
         mockMvc.perform(patch("/api/athletes/1")
                 .with(csrf())
+                .with(user(notOwner))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Updated\"}"))
                 .andExpect(status().isForbidden());
@@ -80,16 +86,21 @@ public class AthletesControllerUnitTest {
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
     void updateAthleteShouldReturnOkWhenUserIsAdmin() throws Exception {
         Athlete athlete = new Athlete();
         User owner = new User();
         owner.setUsername("owner");
         athlete.setUser(owner);
+
+        User admin = new User();
+        admin.setUsername("admin");
+        admin.setRole(be.kdg.programming5.domain.UserRole.ADMIN);
+
         when(athleteService.getAthleteById(1)).thenReturn(Optional.of(athlete));
         when(athleteMapper.toDto(any())).thenReturn(new AthleteDto(1, "Updated", true, null, null, 1.80, null, null));
         mockMvc.perform(patch("/api/athletes/1")
                 .with(csrf())
+                .with(user(admin))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Updated\"}"))
                 .andExpect(status().isOk());
@@ -98,12 +109,16 @@ public class AthletesControllerUnitTest {
     }
 
     @Test
-    @WithMockUser
     void updateAthleteShouldReturnNotFoundWhenAthleteDoesNotExist() throws Exception {
+        User regularUser = new User();
+        regularUser.setUsername("some_user");
+        regularUser.setRole(be.kdg.programming5.domain.UserRole.USER);
+
         when(athleteService.getAthleteById(999)).thenReturn(Optional.empty());
 
         mockMvc.perform(patch("/api/athletes/999")
                 .with(csrf())
+                .with(user(regularUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Updated\"}"))
                 .andExpect(status().isNotFound());

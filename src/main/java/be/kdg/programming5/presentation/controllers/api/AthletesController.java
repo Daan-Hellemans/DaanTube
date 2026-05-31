@@ -2,6 +2,7 @@ package be.kdg.programming5.presentation.controllers.api;
 
 import be.kdg.programming5.domain.Athlete;
 import be.kdg.programming5.domain.User;
+import be.kdg.programming5.domain.UserRole;
 import be.kdg.programming5.presentation.controllers.api.dto.AthleteDto;
 import be.kdg.programming5.presentation.mappers.AthleteMapper;
 import be.kdg.programming5.service.AthleteService;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -46,15 +48,14 @@ public class AthletesController {
     }
 
     @PostMapping(consumes = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AthleteDto> createAthlete(@Valid @RequestBody AthleteDto athleteDto, Principal principal) {
+    public ResponseEntity<AthleteDto> createAthlete(@Valid @RequestBody AthleteDto athleteDto, @AuthenticationPrincipal User user) {
         Athlete athlete = athleteMapper.toEntity(athleteDto);
         if (athleteDto.countryName() != null) {
             countryService.getCountryByName(athleteDto.countryName())
                     .ifPresent(athlete::setCountry);
         }
 
-        if (principal != null) {
-            User user = userService.getUserByName(principal.getName()).orElse(null);
+        if (user != null) {
             athlete.setUser(user);
         }
 
@@ -70,7 +71,7 @@ public class AthletesController {
             @RequestParam double height,
             @RequestParam(required = false) String countryName,
             @RequestParam(required = false) MultipartFile pictureFile,
-            Principal principal
+            @AuthenticationPrincipal User user
     ) throws IOException {
         Athlete athlete = new Athlete();
         athlete.setName(name);
@@ -83,8 +84,7 @@ public class AthletesController {
                     .ifPresent(athlete::setCountry);
         }
 
-        if (principal != null) {
-            User user = userService.getUserByName(principal.getName()).orElse(null);
+        if (user != null) {
             athlete.setUser(user);
         }
 
@@ -110,9 +110,9 @@ public class AthletesController {
     }
 
     @PatchMapping(value = "/{id}", consumes = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AthleteDto> updateAthlete(@PathVariable int id, @RequestBody AthleteDto athleteDto, Principal principal) {
+    public ResponseEntity<AthleteDto> updateAthlete(@PathVariable int id, @RequestBody AthleteDto athleteDto, @AuthenticationPrincipal User user) {
         return athleteService.getAthleteById(id).map(athlete -> {
-            if (!hasPermissionToModify(athlete, principal)) {
+            if (!hasPermissionToModify(athlete, user)) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).<AthleteDto>build();
             }
 
@@ -134,10 +134,10 @@ public class AthletesController {
             @RequestParam(required = false) Double height,
             @RequestParam(required = false) String countryName,
             @RequestParam(required = false) MultipartFile pictureFile,
-            Principal principal
+            @AuthenticationPrincipal User user
     ) throws IOException {
         return athleteService.getAthleteById(id).map(athlete -> {
-            if (!hasPermissionToModify(athlete, principal)) {
+            if (!hasPermissionToModify(athlete, user)) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).<AthleteDto>build();
             }
 
@@ -172,9 +172,9 @@ public class AthletesController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAthlete(@PathVariable int id, Principal principal) {
+    public ResponseEntity<Void> deleteAthlete(@PathVariable int id, @AuthenticationPrincipal User user) {
         return athleteService.getAthleteById(id).map(athlete -> {
-            if (!hasPermissionToModify(athlete, principal)) {
+            if (!hasPermissionToModify(athlete, user)) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).<Void>build();
             }
 
@@ -208,17 +208,15 @@ public class AthletesController {
         return ResponseEntity.ok(dtos);
     }
 
-    private boolean hasPermissionToModify(Athlete athlete, Principal principal) {
-        if (principal == null) return false;
+    private boolean hasPermissionToModify(Athlete athlete, User user) {
+        if (user == null) return false;
         
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isAdmin = user.getRole() == UserRole.ADMIN;
 
         if (isAdmin) return true;
 
         if (athlete.getUser() != null) {
-            return athlete.getUser().getUsername().equals(principal.getName());
+            return athlete.getUser().getUsername().equals(user.getUsername());
         }
         
         return false;

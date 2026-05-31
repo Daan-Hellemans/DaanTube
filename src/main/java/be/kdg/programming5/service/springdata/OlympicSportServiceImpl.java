@@ -138,7 +138,6 @@ public class OlympicSportServiceImpl implements OlympicSportService {
                 Category category = Category.valueOf(categoryStr.toUpperCase());
                 OlympicSport sport = new OlympicSport(name, eventDate, category);
 
-                // Parse optional medalists (4th column)
                 if (parts.length >= 4) {
                     String medalistsStr = parts[3].trim();
                     if (!medalistsStr.isEmpty()) {
@@ -164,8 +163,6 @@ public class OlympicSportServiceImpl implements OlympicSportService {
                         }
                     }
                 }
-
-                // Simulate long processing time during development
                 Thread.sleep(1000);
 
                 save(sport);

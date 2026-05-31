@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -57,6 +58,9 @@ public class AthleteControllerTest {
         otherUser = new User("other", "password", UserRole.USER);
         otherUser = userRepository.save(otherUser);
 
+        User adminUser = new User("admin", "password", UserRole.ADMIN);
+        userRepository.save(adminUser);
+
         Country jamaica = new Country("Jamaica", 3, "jamaica.png", Continent.NORTH_AMERICA, new ArrayList<>());
         jamaica = countryRepository.save(jamaica);
 
@@ -91,7 +95,7 @@ public class AthleteControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "owner", roles = "USER")
+    @WithUserDetails(value = "owner")
     void ownerShouldBeAbleToDeleteAthlete() throws Exception {
         mockMvc.perform(post("/athletes/" + boltId + "/delete").with(csrf()))
                 .andExpect(status().is3xxRedirection())
@@ -102,7 +106,7 @@ public class AthleteControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "admin", roles = "ADMIN")
+    @WithUserDetails(value = "admin")
     void adminShouldBeAbleToDeleteAnyAthlete() throws Exception {
         mockMvc.perform(post("/athletes/" + fraserId + "/delete").with(csrf()))
                 .andExpect(status().is3xxRedirection())
@@ -113,7 +117,7 @@ public class AthleteControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "other", roles = "USER")
+    @WithUserDetails(value = "other")
     void nonOwnerShouldNotBeAbleToDeleteAthlete() throws Exception {
         mockMvc.perform(post("/athletes/" + boltId + "/delete").with(csrf()))
                 .andExpect(status().isForbidden());

@@ -2,6 +2,7 @@ package be.kdg.programming5.presentation.controllers.mvc;
 
 import be.kdg.programming5.domain.OlympicSport;
 import be.kdg.programming5.domain.User;
+import be.kdg.programming5.domain.UserRole;
 import be.kdg.programming5.service.MedalistService;
 import be.kdg.programming5.service.springdata.UserService;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import be.kdg.programming5.exception.AthleteNotFoundException;
 import be.kdg.programming5.presentation.controllers.mvc.viewmodels.AthleteFormViewModel;
 import be.kdg.programming5.service.AthleteService;
 import be.kdg.programming5.service.CountryService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.Files;
@@ -94,7 +96,7 @@ public class AthleteController {
             @ModelAttribute("athleteForm") @Valid AthleteFormViewModel form,
             BindingResult result,
             Model model,
-            Principal principal) throws Exception {
+            @AuthenticationPrincipal User user) throws Exception {
 
         if (result.hasErrors()) {
             model.addAttribute("countries", countryService.getCountries().stream()
@@ -114,8 +116,7 @@ public class AthleteController {
         athlete.setCountry(country);
         country.addAthlete(athlete);
 
-        if (principal != null) {
-            User user = userService.getUserByName(principal.getName()).orElse(null);
+        if (user != null) {
             athlete.setUser(user);
         }
 
@@ -182,11 +183,11 @@ public class AthleteController {
     }
     
     @PostMapping("/{id}/delete")
-    public String deleteAthlete(@PathVariable int id, Model model, Principal principal) {
+    public String deleteAthlete(@PathVariable int id, Model model, @AuthenticationPrincipal User user) {
         Athlete athlete = athleteService.getAthleteById(id)
                 .orElseThrow(() -> new AthleteNotFoundException("Athlete with ID " + id + " not found"));
 
-        if (!hasPermissionToModify(athlete, principal)) {
+        if (!hasPermissionToModify(athlete, user)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have permission to delete this athlete.");
         }
 
@@ -201,17 +202,15 @@ public class AthleteController {
         }
     }
 
-    private boolean hasPermissionToModify(Athlete athlete, Principal principal) {
-        if (principal == null) return false;
+    private boolean hasPermissionToModify(Athlete athlete, User user) {
+        if (user == null) return false;
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        boolean isAdmin = user.getRole() == UserRole.ADMIN;
 
         if (isAdmin) return true;
 
         if (athlete.getUser() != null) {
-            return athlete.getUser().getUsername().equals(principal.getName());
+            return athlete.getUser().getUsername().equals(user.getUsername());
         }
 
         return false;
