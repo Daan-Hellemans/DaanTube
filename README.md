@@ -347,7 +347,7 @@ HTTP/1.1 404 Not Found
 # Week 3: REST POST/PATCH
 
 ## Adding an athlete - Created
-```http
+```
 POST http://localhost:8080/api/athletes
 Content-Type: application/json
 Accept: application/json
@@ -361,12 +361,12 @@ Accept: application/json
 }
 ```
 
-```http
+```
 HTTP/1.1 201 Created
 ```
 
 ## Adding an athlete - Bad Request
-```http
+```
 POST http://localhost:8080/api/athletes
 Content-Type: application/json
 Accept: application/json
@@ -379,12 +379,12 @@ Accept: application/json
 }
 ```
 
-```http
+```
 HTTP/1.1 400 Bad Request
 ```
 
 ## Updating an athlete - OK
-```http
+```
 PATCH http://localhost:8080/api/athletes/1
 Content-Type: application/json
 Accept: application/json
@@ -397,12 +397,12 @@ Accept: application/json
 }
 ```
 
-```http
+```
 HTTP/1.1 200 OK
 ```
 
 ## Updating an athlete - Bad Request
-```http
+```
 PATCH http://localhost:8080/api/athletes/1
 Content-Type: application/json
 Accept: application/json
@@ -412,12 +412,12 @@ Accept: application/json
 }
 ```
 
-```http
+```
 HTTP/1.1 400 Bad Request
 ```
 
 ## Updating an athlete - Not Found
-```http
+```
 PATCH http://localhost:8080/api/athletes/9999
 Content-Type: application/json
 Accept: application/json
@@ -427,7 +427,7 @@ Accept: application/json
 }
 ```
 
-```http
+```
 HTTP/1.1 404 Not Found
 ```
 
